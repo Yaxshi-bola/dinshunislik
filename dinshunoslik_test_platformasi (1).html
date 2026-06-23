@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="uz" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinshunoslik - Yakuniy Nazorat Test Platformasi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#16a34a',
+                            600: '#15803d',
+                            700: '#166534',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-slate-800 shadow-sm border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-100 dark:bg-brand-900/30 p-2 rounded-xl text-brand-600 dark:text-brand-400">
+                    <i class="fa-solid fa-book-quran text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">Dinshunoslik</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Yakuniy nazorat imtihoniga tayyorgarlik</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-moon dark:hidden text-lg"></i>
+                    <i class="fa-solid fa-sun hidden dark:block text-lg"></i>
+                </button>
+                <!-- Help Button -->
+                <button id="helpBtn" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-circle-question text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col justify-center">
+        
+        <!-- START SCREEN -->
+        <div id="startScreen" class="max-w-2xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all">
+            <div class="text-center mb-6">
+                <span class="px-3 py-1 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 rounded-full text-xs font-semibold uppercase tracking-wider">HEMIS Oliy Ta'lim Platformasi</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">Dinshunoslik fanidan yakuniy imtihon testlari</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Hujjatdagi barcha <span id="totalQuestionsCount" class="font-bold text-brand-600 dark:text-brand-400">...</span> ta rasmiy va tasdiqlangan savol-javoblar jamlangan interaktiv trenajyor.</p>
+            </div>
+
+            <!-- Block & Mode Settings -->
+            <div class="space-y-4 mb-8 bg-slate-50 dark:bg-slate-900/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                <h3 class="font-bold text-sm text-slate-800 dark:text-slate-200 border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center">
+                    <i class="fa-solid fa-sliders mr-2 text-brand-600"></i>
+                    Tayyorgarlik sozlamalari
+                </h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Block Selector -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Savollar qismi (Bloklar):</label>
+                        <select id="blockSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="all">Barcha savollar</option>
+                            <option value="b1">1-blok (1 - 25 gacha savollar)</option>
+                            <option value="b2">2-blok (26 - 50 gacha savollar)</option>
+                            <option value="b3">3-blok (51 - 75 gacha savollar)</option>
+                            <option value="b4">4-blok (76-savoldan oxirigacha)</option>
+                        </select>
+                    </div>
+
+                    <!-- Order Selector -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Savollar tartibi:</label>
+                        <select id="orderSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="shuffle">Tasodifiy aralashtirilgan</option>
+                            <option value="sequential">Asl ketma-ketlikda (O'rganish uchun)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODE SELECTOR -->
+            <div class="space-y-3 mb-8">
+                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300">Platforma rejimini tanlang:</label>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Practice Mode -->
+                    <div onclick="selectMode('practice')" id="modePractice" class="cursor-pointer border-2 border-brand-500 bg-brand-50/20 dark:bg-brand-950/10 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500">
+                        <div class="flex items-start justify-between">
+                            <div class="bg-brand-100 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
+                                <i class="fa-solid fa-graduation-cap text-lg"></i>
+                            </div>
+                            <span id="badgePractice" class="text-xs bg-brand-500 text-white px-2 py-0.5 rounded-full font-medium">Tanlangan</span>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-bold text-slate-900 dark:text-white">Mashg'ulot rejimi</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">To'g'ri javoblar darhol yashil rangda ko'rsatiladi va tushuntirish beriladi. Vaqt cheklanmaydi.</p>
+                        </div>
+                    </div>
+
+                    <!-- Exam Mode -->
+                    <div onclick="selectMode('exam')" id="modeExam" class="cursor-pointer border-2 border-slate-200 dark:border-slate-700 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500">
+                        <div class="flex items-start justify-between">
+                            <div class="bg-rose-100 dark:bg-rose-950/30 p-2 rounded-lg text-rose-600 dark:text-rose-400">
+                                <i class="fa-solid fa-stopwatch text-lg"></i>
+                            </div>
+                            <span id="badgeExam" class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full font-medium hidden">Tanlash</span>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-bold text-slate-900 dark:text-white">Imtihon rejimi</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Vaqt cheklangan (savoliga 1 daqiqa). To'g'ri/noto'g'ri javoblar faqat eng oxirida ma'lum bo'ladi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <button onclick="startQuiz()" class="w-full py-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-lg shadow-brand-600/20 transition transform hover:-translate-y-0.5 active:translate-y-0 text-center flex items-center justify-center space-x-2">
+                <span>Testni Boshlash</span>
+                <i class="fa-solid fa-circle-play"></i>
+            </button>
+        </div>
+
+        <!-- TEST INTERFACE -->
+        <div id="quizScreen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto w-full transition-all">
+            
+            <!-- Left Panel: Navigation & Timer (collapsible on mobile) -->
+            <div class="lg:col-span-1 flex flex-col space-y-4 order-2 lg:order-1">
+                <!-- Status/Timer Card -->
+                <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md border border-slate-100 dark:border-slate-700/50">
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="modeLabel" class="text-xs font-semibold px-2.5 py-1 rounded bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">Mashg'ulot</span>
+                        <div id="timerContainer" class="hidden flex items-center space-x-1.5 text-rose-600 dark:text-rose-400 font-bold text-sm">
+                            <i class="fa-solid fa-hourglass-half animate-pulse"></i>
+                            <span id="timerText">00:00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+                        <div class="flex justify-between">
+                            <span>Joriy savol:</span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-200" id="currentProgCount">1 / 50</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Bajarildi:</span>
+                            <span class="font-semibold text-slate-800 dark:text-slate-200" id="completedCount">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="progressBar" class="bg-brand-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Fast Navigation Card with Search -->
+                <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md border border-slate-100 dark:border-slate-700/50 flex-grow flex flex-col min-h-[300px]">
+                    <h3 class="font-bold text-xs text-slate-400 uppercase tracking-wider mb-2">Navigatsiya & Qidiruv</h3>
+                    
+                    <!-- Search Input inside Sidebar -->
+                    <div class="mb-3">
+                        <div class="relative">
+                            <input type="text" id="navSearch" oninput="filterNavGrid()" placeholder="Kalit so'z bo'yicha qidirish..." class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs focus:ring-1 focus:ring-brand-500 focus:outline-none">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div id="navGrid" class="grid grid-cols-5 gap-2 max-h-[220px] lg:max-h-[360px] overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Buttons injected dynamically -->
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between text-[11px] text-slate-400">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 bg-slate-200 dark:bg-slate-700 rounded-sm mr-1.5"></span>Ochiq</span>
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 bg-brand-500 rounded-sm mr-1.5"></span>Yechilgan</span>
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 bg-blue-500 rounded-sm mr-1.5"></span>Joriy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Question Area -->
+            <div class="lg:col-span-3 flex flex-col space-y-4 order-1 lg:order-2">
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-8 flex-grow flex flex-col justify-between min-h-[380px]">
+                    
+                    <!-- Question Header & Text -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="questionCategory" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Savol</span>
+                            <button onclick="bookmarkQuestion()" class="text-slate-400 hover:text-yellow-500 transition">
+                                <i id="bookmarkIcon" class="fa-regular fa-star text-lg"></i>
+                            </button>
+                        </div>
+                        <h2 id="questionText" class="text-lg sm:text-xl font-bold leading-relaxed text-slate-900 dark:text-white mb-6">
+                            Yuklanmoqda...
+                        </h2>
+                    </div>
+
+                    <!-- Answers Options -->
+                    <div id="optionsContainer" class="space-y-3 my-4">
+                        <!-- Options injected dynamically -->
+                    </div>
+
+                    <!-- Explanation Alert (Only in Practice Mode) -->
+                    <div id="explanationBox" class="hidden mt-4 p-4 bg-emerald-50 dark:bg-emerald-950/20 border-l-4 border-emerald-500 rounded-r-xl transition-all">
+                        <div class="flex space-x-3">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                            <div>
+                                <h4 class="font-bold text-xs text-emerald-800 dark:text-emerald-300">To'g'ri Javob Haqida Ma'lumot</h4>
+                                <p id="explanationText" class="text-xs text-emerald-700 dark:text-emerald-400 mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-700 mt-6">
+                        <button onclick="prevQuestion()" id="prevBtn" class="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>Orqaga</span>
+                        </button>
+                        
+                        <button onclick="finishQuizPrompt()" id="finishBtn" class="hidden px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-medium transition">
+                            Tugallash
+                        </button>
+
+                        <button onclick="nextQuestion()" id="nextBtn" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md shadow-brand-600/10 transition flex items-center space-x-2">
+                            <span>Keyingisi</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="resultsScreen" class="hidden max-w-4xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 mb-4">
+                    <i class="fa-solid fa-circle-check text-3xl"></i>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Imtihon Yakunlandi!</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-1">Sizning natijangiz tahlili va ko'rsatkichlaringiz</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+                <div class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl text-center border border-slate-100 dark:border-slate-800">
+                    <span class="text-xs text-slate-400 block mb-1">Jami Savollar</span>
+                    <span id="resTotal" class="text-2xl font-bold">0</span>
+                </div>
+                <div class="bg-emerald-50 dark:bg-emerald-950/20 p-4 rounded-xl text-center border border-emerald-100/50 dark:border-emerald-900/30">
+                    <span class="text-xs text-emerald-600 dark:text-emerald-400 block mb-1">To'g'ri javob</span>
+                    <span id="resCorrect" class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</span>
+                </div>
+                <div class="bg-rose-50 dark:bg-rose-950/20 p-4 rounded-xl text-center border border-rose-100/50 dark:border-rose-900/30">
+                    <span class="text-xs text-rose-500 block mb-1">Noto'g'ri javob</span>
+                    <span id="resWrong" class="text-2xl font-bold text-rose-500">0</span>
+                </div>
+                <div class="bg-blue-50 dark:bg-blue-950/20 p-4 rounded-xl text-center border border-blue-100/50 dark:border-blue-900/30">
+                    <span class="text-xs text-blue-500 block mb-1">Umumiy Ball</span>
+                    <span id="resPercent" class="text-2xl font-bold text-blue-500">0%</span>
+                </div>
+            </div>
+
+            <!-- Custom message based on success -->
+            <div id="feedbackBox" class="p-4 rounded-xl mb-8 text-center text-sm">
+                <!-- Message injected dynamically -->
+            </div>
+
+            <!-- Review Section -->
+            <div class="border-t border-slate-100 dark:border-slate-700 pt-6">
+                <h3 class="font-bold text-lg text-slate-950 dark:text-white mb-4 flex items-center">
+                    <i class="fa-solid fa-clipboard-list mr-2 text-brand-600"></i>
+                    Xatolar ustida ishlash
+                </h3>
+                <div id="reviewContainer" class="space-y-4 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
+                    <!-- Failed questions list -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="restartQuiz()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md transition text-center">
+                    Qaytadan boshlash
+                </button>
+                <button onclick="backToMenu()" class="flex-1 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-semibold rounded-xl transition text-center">
+                    Asosiy menyuga qaytish
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Help Dialog -->
+    <div id="helpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeHelp()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-4">Platforma yo'riqnomasi</h3>
+            <div class="space-y-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p>Ushbu dastur oliy ta'lim muassasalarining <strong>"Dinshunoslik"</strong> faniga oid HEMIS yakuniy nazorat bazasidagi savollar asosida shakllantirilgan.</p>
+                <p><strong>Blokli o'rganish:</strong> Savollar ko'plik qilganda, tayyorgarlik jarayonida testlarni qismlarga bo'lib o'rganish tavsiya etiladi. Blokingizga mos ravishda savollar teng taqsimlanadi.</p>
+                <p><strong>Ketma-ket tartib:</strong> Baza savollarini navbati bilan birma-bir o'rganish uchun o'rganish sozlamasini "Asl ketma-ketlikda" deb belgilang.</p>
+                <p>Yulduzcha <i class="fa-regular fa-star text-yellow-500"></i> tugmasi yordamida qiyin yoki esda qolmaydigan savollarni belgilab, ularga alohida e'tibor qaratishingiz mumkin.</p>
+            </div>
+            <button onclick="closeHelp()" class="mt-6 w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition">
+                Tushunarli
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Prompt to Finish Quiz -->
+    <div id="finishPromptModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-2">Haqiqatan ham testni yakunlamoqchimisiz?</h3>
+            <p id="unansweredWarning" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Siz hali barcha savollarga javob bermadingiz.</p>
+            <div class="flex space-x-3">
+                <button onclick="closeFinishPrompt()" class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-white rounded-xl transition font-semibold">
+                    Davom etish
+                </button>
+                <button onclick="submitQuiz()" class="flex-1 py-2.5 bg-rose-600 text-white hover:bg-rose-700 rounded-xl transition font-bold">
+                    Tugallash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 py-4 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
+            Toshkent, O'zbekiston — 2026. Barcha huquqlar himoyalangan.
+        </div>
+    </footer>
+
+    <!-- Quiz Core Script -->
+    <script>
+        // Barcha rasmiy savollar bazasi (To'g'ri javob hamisha birinchi o'rinda "correct: 0" bilan keltiriladi va dasturda dynamic shaklda aralashtiriladi)
+        const rawDatabase = [
+            {
+                q: "Dinshunoslikning fanining asosiy soxalari qaysilar?",
+                options: [
+                    "Din fenomenologiyasi. Din sotsiologiyasi. Din psixologiyasi. Din falsafasi Din antropologiyasi.",
+                    "Din antropologiyasi.dIn fizioligiyasi, din madaniyati, din turlari, Din falsafasi.",
+                    "Din psixologiyasi. Din falsafasi Din antropologiyasi. Din morfologiyasi, din xuquqi.",
+                    "Din fenomenologiyasi. Din sotsiologiyasi, din aksiologiyasi, din tarixi, din an' analari."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinning asosiy funksiyalari to' liq ko'rsatilgan qatorni aniqlang?",
+                options: [
+                    "dunyoqarashni shakllantirish, kompensator, kommunikativ, regulyativ, integrallash-dezintegrallash, madaniyatni targ'ib qilish (kulturotransliruyuщaya), legitimirallashtirish-legitimiralni olib tashlash.",
+                    "Dunyoqarashni shakllantirish, Kompensator funksiya, ayiruvchi funksiyasi, -legitimiralni olib tashlash, kulturotransliruyuщaya, kommunikativ va ananaviy qadriyatlarni aniqlash funksiyasi.",
+                    "integrallash-dezintegrallash, madaniyatni targ'ib qilish (kulturotransliruyuщaya), legitimirallashtirish-legitimiralni olib tashlash, aksiologik funksiyasi.",
+                    "Kompensator funksiya, ayiruvchi funksiyasi, -legitimiralni olib tashlash, psixologik, sotsiologik, xorezmatik morfologik funksiyalari."
+                ],
+                correct: 0
+            },
+            {
+                q: "Mavjud dinlardagi Xudo haqidagi tasavvurlarni shartli ravishda qanday ilohlarga bo'lish mumkin?",
+                options: [
+                    "ikkiga - transsendent va immanent ilohlarga bo'lish mumkin.",
+                    "er va osmon ilohlariga.",
+                    "ona tabiat, quyosh ilohi, Anobis kabi iloxlarga.",
+                    "Issida, Osiris, indra,avina kabi ilohlarga."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yahudiylik dini qachon paydo bo' lgan va qanday g' oyani targ'ib qiladigan din?",
+                options: [
+                    "Yahudiylik miloddan avvalgi 2000 yillarning oxirlarida Falastinda vujudga kelgan, yakkaxudolik goyasini targib qilgan dindir.",
+                    "Yahudiylik miloddan avvalgi 1000 yillarning oxirlarida Isroilda vujudga kelgan, ko' pxudolik goyasini targib qilgan dindir.",
+                    "Yahudiylik milodiy 1000 yillarning oxirlarida Falastinda vujudga kelgan, yakkaxudolik goyasini targib qilgan dindir.",
+                    "Yahudiylik miloddan avvalgi 2000 yillarning oxirlarida Misr va Bobilda vujudga kelgan, yakkaxudolik goyasini targib qilgan dindir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yaqub Payg'ambarning ikkinchi ismi qanday nomlangan?",
+                options: [
+                    "Banu Isroil",
+                    "Ibriy",
+                    "Ibroniy",
+                    "Yahve"
+                ],
+                correct: 0
+            },
+            {
+                q: "Abu Rayhon Beruniy qaysi kitobida Yahudiylar 'Yaxudiy' suzni somiy tillaridagi hoda 'tavba qilmoq, tavba qilganlar' suzidan kelib chiqqan deb da'vo qilishlarini keltirib o'tgan?",
+                options: [
+                    "Qadimgi xalqlardan qolgan yodgorliklar",
+                    "Hindiston",
+                    "Mineralogiya",
+                    "Geodeziya"
+                ],
+                correct: 0
+            },
+            {
+                q: "Ibriy so'zi arabchadan tarjima qilganda qanday ma'noni beradi?",
+                options: [
+                    "kechib o'tmoq.",
+                    "Bolalar",
+                    "tavba qilganlar",
+                    "rab, parvardigor"
+                ],
+                correct: 0
+            },
+            {
+                q: "Isroil xalqini Misrdan olib chiqib ketilishiga boshchilik qilgan paygambar ko'rsatilgan qatorni aniqlang?",
+                options: [
+                    "Muso payg'ambar",
+                    "Iso payg'ambar.",
+                    "Ibroxim payg'ambar.",
+                    "Dovud payg'ambar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yahudiylikdagi oqimlar to'g'ri ko'rsatilgan qatorni toping?",
+                options: [
+                    "Saduqiylar, farziylar, esseylar,sionizm.",
+                    "Qadariylar, toxariylar, xanbaliylar,sionistlar.",
+                    "Saduqiylar, saljuqiylar, shof iylar, fayziylar",
+                    "Esseylar, sionistlar, sunniylar.shialar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Zardushtiylar e'tiqodiga ko'ra, 'Zardusht' nomi kim tomonidan berilgan?",
+                options: [
+                    "Axura-Mazda (yunoncha, Ormuzd - 'Donishmandlik sohibi') tomonidan.",
+                    "Doro ibn Doro tomonidan.",
+                    "Axuraman tomonidan.",
+                    "Ossiris tomonidan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Avestoning eng qadimiy qismlari qaysi davrlarga oid?",
+                options: [
+                    "Uning eng qadimiy qismlari II ming yillik oxiri I ming yillik boshlariga oid.",
+                    "Uning eng qadimiy qismlari miodiy 1- yuz yillik boshlariga oid.",
+                    "Uning eng qadimiy qismlari III ming yillik oxiri II ming yillik boshlariga oid.",
+                    "Uning eng qadimiy qismlari 2800yil avvalgi davrlarga oid."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizm ta'limoti to'g'risida xabar beruvchi adabiyotlarda Budda kabi ismlar zikr etiladi?",
+                options: [
+                    "Siddxartxa - shaxsiy ism, Gautama - urug' nomi, SHakyamuni - 'SHakya qabilasidan chiqqan donishmand', Budda - 'nurlangan', Tadxagata - 'shunday qilib, shunday ketgan', Djina - 'g'olib', Bxagavan - 'tantana qiluvchi'",
+                    "Siddxartxa - shaxsiy ism, Gautama - urug' nomi, SHakyamuni - 'SHakya qabilasidan chiqqan donishmand', 'ilohiy elchi'",
+                    "Budda - 'nurlangan', Tadxagata - 'shunday qilib, shunday ketgan', Djina - 'g'olib'.",
+                    "Tadxagata - 'shunday qilib, shunday ketgan', Djina - 'g'olib', Bxagavan - 'tantana qiluvchi', 'ilohiy qudrat sohibi', 'avliyo'"
+                ],
+                correct: 0
+            },
+            {
+                q: "Budda o'zining birinchi da'vatini qachon va kimlarga qilgan?",
+                options: [
+                    "Varanasi yaqinidagi Rishipatana bog'ida, o'zining besh rohib do'stlariga qilgan.",
+                    "Kushtnagara yaqinidagi Rishipatana bog'ida, o'zining rohib do'stlariga qildi.",
+                    "Xindistonning panjob viloyatida o'z farzandlariga qilgan.",
+                    "Sino tog'i yaqinidagi hurmozor bog'ida, o'zining 12 rohib do'stlariga qilgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Budda necha yil davomida, qayerlarda bo'ladi va necha yoshida vafot etadi?",
+                options: [
+                    "Budda 40 yil mobaynida Hindistonning turli joylarida bo'ladi va 80 yoshida Kushtnagara degan joyda dunyodan o'tadi.",
+                    "Budda 30 yil mobaynida Hindistonning turli joylarida bo'ladi, odamlarga o'z g'oyalarini yetkazadi va 80 yoshida dunyodan o'tadi.",
+                    "Budda 10 yil mobaynida Hindistonning turli joylarida bo'ladi va 40 yoshida Kushtnagara degan joyda dunyodan o'tadi.",
+                    "20 yil davomida Xitoy va Xindistonda bo'ladi va 70 yoshida vafot etadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Budda ta'limotining asosida qanday g'oya yotadi?",
+                options: [
+                    "Budda ta'limotining asosida 'hayot - bu azob, uqubat' va 'najot yo'li mavjud' degan g'oyalar yotadi.",
+                    "Budda 'Yaratuvchi oliy kuch'ning borligiga shubha va ishonchsizlik bildirgan.",
+                    "har qanday dunyoviy hayot qiynoq, azob-uqubatdir.",
+                    "Budda ta'limotining asosida 'hayot - bu rohat-farog'at' va 'najot yo'li mavjud' degan g'oyalar yotadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddaning ilk da'vatida ta'birlangan to'rt haqiqatni aniqlang?",
+                options: [
+                    "'azob-uqubat mavjuddir', 'qiynoqlarning sabablari mavjuddir', 'qiynoqlarni tugatish mumkin', 'qiynoqlardan qutilish yo'li mavjuddir'.",
+                    "azob, o'lim - kulfat, qiyinchilikka.",
+                    "Tug'ilish - qiynoq, kasallik - azob.",
+                    "tana, sezgi, his-tuyg'u va harakat."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizm ta'limoti, asosan necha qismdan iborat va ular qaysilar?",
+                options: [
+                    "3 ta ular: 1) axloq; 2) meditatsiya; 3) donolik.",
+                    "3 ta ular: qotillikdan saqlanish; o'g'rilikdan saqlanish; gumrohlikdan saqlanish.",
+                    "2 ta ular: o'ziniki bo'lmagan narsaga ko'z olaytirmaslik, ortiqcha hissiyotga berilmaslik.",
+                    "2 ta ular: to'g'ri hayot kechirish - noma'qul hayot tarzidan saqlanish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizm dini Markaziy Osiyoga qachon kirib kelgan?",
+                options: [
+                    "buddizm mil. avv. birinchi ming yillik oxirlarida Markaziy Osiyoni o'z ichiga olgan Kushon imperiyasiga kirib kelgan.",
+                    "buddizm X asrda Markaziy Osiyoni o'z ichiga olgan Kushon imperiyasiga kirib keldi.",
+                    "buddizm II-asr oxirlarida Markaziy Osiyoni o'z ichiga olgan Kushon imperiyasiga kirib keldi.",
+                    "buddizm mil. avv. ikkinchi ming yillik oxirlarida Markaziy Osiyoni o'z ichiga olgan Kushon imperiyasiga kirib kelgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizm dinining qaysi yo'nalishi qachondan Kushon davlatining rasmiy diniga aylandi?",
+                options: [
+                    "Mil. avv. I asr va milodning IV asrlari oralig'ida Kushon imperiyasida buddizmning Maxayana yo'nalishi davlat dini deb e'lon qilindi.",
+                    "Mil. avv. I asr va milodning V asrlari oralig'ida Kushon imperiyasida buddizmning Dxiana yo'nalishi davlat dini deb e'lon qilindi.",
+                    "Mil. avv. I asr va milodning V asrlari oralig'ida Kushon imperiyasida buddizmning Xinayana yo'nalishi davlat dini deb e'lon qilindi.",
+                    "Milodiy I asr va milodning IV asrlari oralig'ida Kushon imperiyasida buddizmning Chan-Buddizm yo'nalishi davlat dini deb e'lon qilindi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristian dini keng tarqalgan mamlakatlarni belgilang?",
+                options: [
+                    "Xristianlik, asosan, Evropa, Amerika, Avstraliya qit'alarida tarqalgan.",
+                    "Xristianlik, asosan, Avstraliya qit'alarida hamda qisman Osiyo qit'alarida tarqalgan.",
+                    "Xristianlik, asosan, Evropa qit'alarida tarqalgan.",
+                    "Xristianlik, asosan, Amerika, Avstraliya qit'alarida hamda qisman Afrika qit'alarida tarqalgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlik dini qachon va qayerda vujudga kelgan?",
+                options: [
+                    "Xristianlik milodning boshida Rim imperiyasining sharqiy qismida joylashgan Falastin erlarida vujudga keldi.",
+                    "Xristianlik milodning boshida Xitoy imperiyasining janubiy qismida joylashgan Chjou viloyati erlarida vujudga keldi.",
+                    "Xristianlik milodning boshida Evropaning sharqiy qismida joylashgan Isroil erlarida vujudga keldi.",
+                    "Xristianlik mil.avv I asrlarda Rim imperiyasining sharqiy qismida joylashgan Falastin erlarida vujudga keldi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Iso nomiga qo'shiluvchi 'Masih' so'zi qanday ma'nolarni beradi?",
+                options: [
+                    "Iso nomiga qo'shiluvchi 'Masih' so'zi qadimiy yahudiy tili - ivritdagi meshiax so'zidan olingan bo'lib, 'silangan' yoki 'siylangan' ma'nolarini beradi.",
+                    "Iso nomiga qo'shiluvchi 'Masih' so'zi qadimiy yunon tili - ivritdagi meshiax so'zidan olingan bo'lib, 'nurlangan' yoki 'siylangan' ma'nolarini beradi.",
+                    "Iso nomiga qo'shiluvchi 'Masih' so'zi xind tilidan olingan bo'lib, 'nurlangan' ma'nosini beradi.",
+                    "Iso nomiga qo'shiluvchi 'Masih' so'zi urdu tilidan olingan bo'lib, 'nurlangan' ma'nosini beradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yevropada qanday sabablarga ko'ra va qachon lyuteranlik, baptizm, anglikanlik va kalvinizm cherkovlari shakllandi?",
+                options: [
+                    "XVI asr boshlarida katolitsizmdan bir necha Evropa cherkovlari ajralib chiqishi natijasida xristianlikda protestantlik harakati vujudga kelishi sababli",
+                    "XII asr boshlarida katolitsizmdan bir necha Evropa cherkovlari ajralib chiqishi natijasida xristianlikda protestantlik harakati vujudga keldi",
+                    "XVI asr boshlarida pravoslavlikning katolitsizmdan ajralib chiqishi natijasida xristianlikda protestantlik harakati vujudga kelganligi sababli.",
+                    "XV asr boshlarida katolitsizmdan bir necha Evropa cherkovlari ajralib chiqishi natijasida xristianlikda protestantlik harakati vujudga kelishi oqibatida."
+                ],
+                correct: 0
+            },
+            {
+                q: "Protestant sektalari qaysilar?",
+                options: [
+                    "Baptizm, pyatidesyatniklar, adventistlar, mennonitlar, svideteli Iegovi",
+                    "Lyuteranlik, kalvinistlik, anglikanlik, baxoiylik, bobiylik, lamaizm",
+                    "Xinayana, pyatidesyatniklar, adventistlar, mennonitlar, svideteli Iegovi",
+                    "pyatidesyatniklar, zoroastrizm, xinduizm, svideteli Iegovi"
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlikning muqaddas kitobi qaysi?",
+                options: [
+                    "Injil.",
+                    "Tavrot.",
+                    "Zabur.",
+                    "Talmud."
+                ],
+                correct: 0
+            },
+            {
+                q: "Indulgentsiya - gunohlarni kechirish ta'limoti xristianlikning qaysi oqimidan kelib chiqqan?",
+                options: [
+                    "Katolik.",
+                    "pravoslav.",
+                    "protestant.",
+                    "Baptizm."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islom diniga e'tiqod qiluvchilar soni qancha?",
+                options: [
+                    "Islom dini tarafdorlari jahon aholisining 20% tashkil etadi.",
+                    "Islom dini tarafdorlari jahon aholisining 28% ga yaqin qismini tashkil etadi.",
+                    "Islom dini tarafdorlari jahon aholisining 30% ga yaqin qismini tashkil etadi.",
+                    "Islom dini tarafdorlari jahon aholisining 40% ga yaqin qismini tashkil etadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Johiliya' so'zi qanday ma'noni anglatadi?",
+                options: [
+                    "'Johiliya' so'zi adabiy arab tilida 'bilmaslik', ya'ni 'yagona xudo - Allohni tanimaslik' ma'nolarini beradi.",
+                    "'Johiliya' so'zi adabiy arab tilida 'tushunmaslik', ya'ni 'Allohni tanimaslik' ma'nolarini beradi.",
+                    "'Johiliya' so'zi adabiy arab tilida 'bilmaslik', ya'ni 'Hech kimni tanimaslik' ma'nolarini beradi.",
+                    "'Johiliya' so'zi adabiy fors tilida 'bilmaslik', ya'ni 'yagona xudo - Allohni tanimaslik' ma'nolarini beradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Muhammad (SAV) paygambarning tavallud topishlari milodiy qaysi davrlarga tog'ri keladi?",
+                options: [
+                    "Paygambarning tavallud topishlari milodiy sananing 571-yil 21-aprel kuniga to'g'ri keladi.",
+                    "Paygambarning tavallud topishlari milodiy sananing 671-yil 28-aprel kuniga to'g'ri keladi.",
+                    "Paygambarning tavallud topishlari milodiy sananing 471-yil 21-aprel kuniga to'g'ri keladi.",
+                    "Paygambarning tavallud topishlari milodiy sananing 671-yil 28-aprel kuniga to'g'ri keladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Muhammad (SAV) paygambarning Madinaga ko'chib o'tish davrini aniqlang?",
+                options: [
+                    "Rabiul-avvalning 8-kuni, milodiy 622-yil 20-sentyabrda uyz berdi.",
+                    "Rabiul-avvalning 7-kuni, milodiy 632-yil 20-oktyabrda uyz berdi.",
+                    "Rabiul-avvalning 10-kuni, milodiy 622-yil 21-martda uyz berdi.",
+                    "Rabiul-avvalning 3-kuni, milodiy 611-yil 26-noyabrda uyz berdi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Badr jangi yuz bergan sanani aniqlang?",
+                options: [
+                    "Hijratning ikkinchi yili ramazon oyida (mil. 624 y.) musulmon qo'shinlari va makkaliklar o'rtasida yuz bergan.",
+                    "Rabiul-avvalning 7-kuni, milodiy 632-yil 20-oktyabrda uyz bergan.",
+                    "Hijratning birinchi yilida, ramazon oyida (mil. 628 y.) musulmon qo'shinlari va makkaliklar o'rtasida yuz bergan.",
+                    "Rabiul-avvalning 3-kuni, milodiy 611-yil 26-noyabrda uyz bergan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Movarounnahrga birinchilardan bo'lib kirgan xalifa kim?",
+                options: [
+                    "Muoviyaning Xurosondagi voliysi Abu Usmon Said ibn Usmon ibn Affon.",
+                    "Abu Muqotil Hafs ibn Salm Fazoriy Samarqandiy.",
+                    "Qutayba ibn Muslim al-Bohiliy.",
+                    "Abu Bakr Roziyollohu anhu."
+                ],
+                correct: 0
+            },
+            {
+                q: "Toshkent islom universitetida ISESCO tashkilotining maxsus kafedrasi kimning tashabbusi bilan ochilgan?",
+                options: [
+                    "O'zbekiston Respublikasi Prezidenti Sh.Mirziyoyev tashabbuslari bilan.",
+                    "YUNESKO tashabbusi bilan.",
+                    "BMT tashabbusi bilan.",
+                    "O'zbekiston Respublikasining birinchi Prezidenti I.Karimov tashabbuslari bilan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islom so'zi to'liq qanday ma'nolarni beradi?",
+                options: [
+                    "Allohga o'zni topshirish, itoat etish, taslim bo'lish, bo'ysunish ma'nolarini beradi.",
+                    "arabcha 'ustun' ma'nosini anglatadi.",
+                    "Ilohga o'zni topshirish, taslim bo'lish, bo'ysunish ma'nolarini beradi.",
+                    "Allohga o'zni topshirish, bo'ysunish ma'nolarini beradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Imon' so'zining lug'aviy ma'nosi, kalimasi va dil bilan tasdiqlash to'g'ri belgilangan qatorni toping?",
+                options: [
+                    "'Imon' so'zining lug'aviy ma'nosi ishonmoq, tasdiqlamoq bo'lib, istilohda esa 'La ilaha illa-lloh, Muhammadun rasululloh' kalimasini til bilan aytib, dil bilan tasdiqlash demakdir.",
+                    "'Imon' so'zining lug'aviy ma'nosi ishonmoq, istilohda esa 'La ilaha illa-lloh...' kalimasini faqat til bilan aytish demakdir.",
+                    "'Imon' so'zining lug'aviy ma'nosi inon-ihtiyorini topshirmoq bo'lib, istilohda esa imon kalimasini dil bilan tasdiqlashdir.",
+                    "'Imon' so'zining lug'aviy ma'nosi tushuntirmoq, taqiqlamoq bo'lib, istilohda boshqa ma'noni beradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Imonning shartlari to'liq va to'g'ri ko'rsatilgan qatorni aniqlang?",
+                options: [
+                    "Allohning borligi va birligiga imon keltirish, farishtalarga, ilohiy kitoblarga, payg'ambarlarga, Oxirat kuniga, taqdirga (yaxshiligu yomonlik Allohdan ekaniga) ishonish hamda o'limdan keyin qayta tirilish.",
+                    "Ma'budlarning borligi va birligiga, farishtalarga, kitoblarga, payg'ambarlarga, Oxiratga ishonish va tirilish.",
+                    "Allohning borligi va birligiga, farishtalarga, ilohiy kitoblarga va faqat taqdirga ishonish.",
+                    "Farishtalarning borligiga, kitoblarga, payg'ambarlarga, Oxirat kuniga va qayta tirilishga ishonish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islomda imondan keyin musulmonlar ustiga farz qilingan amallar quyidagilar hisoblanadi?",
+                options: [
+                    "5 mahal namoz o'qish, Zakot, Ro'za, Haj.",
+                    "Namoz, Ro'za, Haj, Avliyolar qabrini ziyorat qilish.",
+                    "Xayr-ehson, Namoz, Zakot, Ro'za.",
+                    "Zakot, Ro'za, Haj, Payg'ambar qabrini ziyorat qilish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Kalom so'zi qanday ma'noni anglatadi?",
+                options: [
+                    "'Kalom' so'zi arab tilida gap, suhbat, til, so'zlashuv, nutq va bayon ma'nolarini anglatadi.",
+                    "'Kalom' so'zi arab tilida kinoya, aql, so'zlashuv, nutq va bayon ma'nolarini anglatadi.",
+                    "'Kalom' so'zi fors tilida gap, suhbat, til, so'zlashuv, nutq va bayon ma'nolarini anglatadi.",
+                    "'Kalom' so'zi arab tilida gap, ibodat, tilovat, so'zlashuv, nutq va bayon ma'nolarini anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islom kalom ta'limotini to'g'ri tushuntirib beruvchi fan qanday nomlangan?",
+                options: [
+                    "'al-fiqh al-akbar', 'tavhid', 'aqida', 'kalom', 'usul ad-din' kabi bir qancha nomlar bilan atalgan.",
+                    "'aqida', 'kalom', 'usul ad-din', al-fiqh, tavhid kabi nomlar.",
+                    "'al-fiqh', 'tavhid', 'aqida', al-saxix 'musnad' kabi nomlar.",
+                    "'al-fiqh', 'tavhid', 'aqida', 'kalom', 'sahih Buxoriy' kabi nomlar."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Al-Fiqh al-akbar' atamasini birinchi bo'lib ishlatgan alloma kim?",
+                options: [
+                    "Imom Abu Hanifa.",
+                    "Abdulloh ibn Abbas (r.a.)",
+                    "Abu Muslim.",
+                    "Muhammad (s.a.v)."
+                ],
+                correct: 0
+            },
+            {
+                q: "X asrda paydo bo'lgan 'Aqida' so'zining ma'nosi to'g'ri yozilgan qatorni aniqlang?",
+                options: [
+                    "bir narsani ikkinchisiga 'mahkam bog'lash' ma'nosini beradi.",
+                    "sog'lom va sof e'tiqodda bo'lishni anglatadi.",
+                    "his-tuyg'ulari va xatti-harakatlarini anglatadi.",
+                    "Alloh taoloning yakkayu yagonaligini anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Aqida bilmagan shaytona eldur, Agar ming yil amal deb qilsa, yeldur!' - degan jumla kimga tegishli?",
+                options: [
+                    "So'fi Olloyor",
+                    "Xoja Ahror valiy",
+                    "Bahouddin Naqshbandiy",
+                    "Najmiddin Kubro"
+                ],
+                correct: 0
+            },
+            {
+                q: "Mu'taziliylar ta'limotini davlat darajasiga olib chiqqan xalifani aniqlang?",
+                options: [
+                    "Xalifa Ma'mun",
+                    "Xorun ar-Rashid",
+                    "Hazrati Ali",
+                    "Abdulloh ibn Abbas (r.a.)"
+                ],
+                correct: 0
+            },
+            {
+                q: "Jabariylar kimlar va ularning ta'limotlari nimalardan iborat?",
+                options: [
+                    "Islomda taqdir masalasida adashgan deb tan olingan firqalardan biridir. Ular ahli sunna val jamoada tan olingan taqdir masalasini inkor qiladi.",
+                    "Oqimi aqida masalasi bo'yicha ahli sunna val jamoa yo'nalishidan ajralib chiqqan bo'lib, Qur'onni asosiy manba deb biladilar.",
+                    "Allohni inson suratiga o'xshatib, uning inson a'zolariga o'xshash jismi bor deydilar.",
+                    "Muslimlar, Allohni hech narsaga o'xshatmaydi va bunday o'xshatish xato hisoblanadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Kitab at-Tavhid', 'Kitab al-maqomat', 'Kitab ta'vilot ahli sunna' kabi asarlar muallifi kim?",
+                options: [
+                    "Abu Mansur Moturidiy.",
+                    "Ahmad Yassaviy.",
+                    "Mirzo Bedil.",
+                    "Abul Hasan Ash'ariy."
+                ],
+                correct: 0
+            },
+            {
+                q: "'ar-Radd ala-l-mujassima', 'Izoh al-burhon...', 'Tafsir Abu-l-Hasan' kabi asarlar muallifi kim?",
+                options: [
+                    "Abul Hasan Ash'ariy.",
+                    "Zakariyo ibn Yahyo Sojiy.",
+                    "Mirzo Bedil.",
+                    "Abu Is'hoq Marvaziy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qur'oni karim – Alloh tarafidan necha yilga yaqin muddat mobaynida Muhammad (SAV) payg'ambarimizga nozil qilingan?",
+                options: [
+                    "23 yil davomida.",
+                    "40 yil mobaynida.",
+                    "18 yil mobaynida.",
+                    "Taxminan 20 yil davomida."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qaysi xalifa bo'lajak xalifa Abu Bakrga Qur'onni jamlab kitob holiga keltirish zarurligi maslahatini beradi?",
+                options: [
+                    "Umar ibn al-Xattob.",
+                    "Hazrati Ali.",
+                    "Zayd ibn Sobit.",
+                    "Usmon ibn Affon."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qur'onning birinchi rasmiy nusxasi qachon va kim tomonidan xalifa Usmonga taqdim etildi?",
+                options: [
+                    "Qur'onning birinchi rasmiy nusxasi 651-yilda Zayd ibn Sobit tomonidan.",
+                    "Qur'onning birinchi rasmiy nusxasi 681-yilda Abu Ishoq Marvaziy tomonidan.",
+                    "Qur'onning birinchi rasmiy nusxasi 641-yilda Ibn Surayj tomonidan.",
+                    "Qur'onning birinchi rasmiy nusxasi 651-yilda Abul Hasan Ash'ariy tomonidan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hadisshunoslikning 'Sahih' yo'nalishida kimlar to'plashgan?",
+                options: [
+                    "Muhammad ibn Ismoil al-Buxoriy, Imom Abdul-Husayn Muslim ibn Hajjoj.",
+                    "Imom an-Nasoiy.",
+                    "Imom Abu Dovud (Siystoniy).",
+                    "Imom Abu Iso at-Termiziy."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Sunan' yo'nalishidagi to'plamlarda ishonarli hadislar bilan bir qatorda 'zaif' hadislar ham keltirilgan bo'lib, ushbu to'plam mualliflari kimlar?",
+                options: [
+                    "Abu Dovud, Iso at-Termiziy, an-Nasoiy, Ibn Moja.",
+                    "Muhammad ibn Ismoil al-Buxoriy, Imom Abdul-Husayn Muslim ibn Hajjoj.",
+                    "Imom Abdul-Husayn Muslim, Imom Abu Iso at-Termiziy.",
+                    "Muhammad ibn Ismoil al-Buxoriy, Imom Abu Iso at-Termiziy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hadisshunoslikdagi 'Sahih Muslim' asari muallifi kim?",
+                options: [
+                    "Imom Abdul-Husayn Muslim ibn Hajjoj.",
+                    "Imom Abu Dovud (Siystoniy).",
+                    "Imom Abu Abdurahmon an-Nasoiy.",
+                    "Imom Abu Iso at-Termiziy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xadisshunoslikdagi 'Sunan ad-Dorimiy' asari muallifi kim?",
+                options: [
+                    "Abdulloh ibn Abdurahmon ad-Dorimiy.",
+                    "Imom Abu Dovud.",
+                    "Imom Abu Abdurahmon an-Nasoiy.",
+                    "Imom Abu Iso at-Termiziy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qachon va kimning tashabbusi bilan 'Imom al-Buxoriy' xalqaro jamgarmasi tashkil etilgan?",
+                options: [
+                    "1998-yil Islom Karimov tashabbusi bilan.",
+                    "2018-yil Shavkat Mirziyoyev tashabbusi bilan.",
+                    "1986-yil Sharof Rashidov tashabbusi bilan.",
+                    "1990-yil YUNESKO tashabbusi bilan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hadislarni o'rganish fani qanday nomlanadi?",
+                options: [
+                    "ulum al-hadis (hadis ilmlari)",
+                    "hadislarni o'qish fani",
+                    "ilohiyot fani",
+                    "islom tarixi"
+                ],
+                correct: 0
+            },
+            {
+                q: "'Din, ruhiy borliqlarga nisbatan ishonchdir' degan ta'rif kimga tegishli?",
+                options: [
+                    "Edvard Teylor.",
+                    "Maks Myuller.",
+                    "Salmon Reynax.",
+                    "Vitold Taylok."
+                ],
+                correct: 0
+            },
+            {
+                q: "'Din, insonning muqaddas deb bilgan narsalariga nisbatan munosabatidir' deb dinga berilgan ta'rif qaysi mutafakkirga tegishli?",
+                options: [
+                    "Rudolf Otto.",
+                    "Abu Rayhon Beruniy.",
+                    "Abu Ali Ibn Sino.",
+                    "Salmon Reynax."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslik mavzusida yozilgan 'al-Aro' vad-diyonot' (E'tiqodlar va dinlar) kitobi muallifi kim?",
+                options: [
+                    "Hasan ibn Muso an-Navbaxtiy.",
+                    "Abul Maoliy Muhammad ibn Ubaydulloh.",
+                    "Qozi Abu Bakr Baqilloniy.",
+                    "Boyazid Bistomiy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Ibn Nadim fikricha, Dinshunoslik fani qachon mustaqil fan sifatida shakllangan?",
+                options: [
+                    "hijriy IV-V asrlarga kelib mustaqil fan sifatida shakllandi.",
+                    "Milodiy VII-IX asrlarda mustaqil fan sifatida shakllandi.",
+                    "hijriy VI-VII asrlarga kelib mustaqil fan sifatida shakllandi.",
+                    "hijriy X-XI asrlarga kelib mustaqil fan sifatida shakllandi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qaysi mazhabda ahli ra'y fiqh maktabi shakllangan?",
+                options: [
+                    "Abu Hanifa.",
+                    "Imom Molik.",
+                    "Imom Shofeiy.",
+                    "Imom Ahmad ibn Hanbal."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islom necha ta'limdan iborat?",
+                options: [
+                    "Imon, islom, ehson",
+                    "Imon, aqida, zakot",
+                    "botiniy va zohiriy dinlarga",
+                    "Imon, namoz, aqida"
+                ],
+                correct: 0
+            },
+            {
+                q: "«Dinshunoslik» fanini o‘ qitishdan maqsad nima?",
+                options: [
+                    "talabalarga diniy va milliy qadriyatlarning tarixan mushtarakligi, ularning umuminsoniy qadriyatlar bilan uyg‘ unligini tushuntirish, ularda diniy bag‘ rikenglik madaniyatini, dinga nisbatan to‘ g‘ ri yondashuvni shakllantirish va jamiyat uchun yuksak ma’ naviyatli kadrlarni tayyorlashdan iborat.",
+                    "talabalarga diniy va milliy qadriyatlarnI tushuntirish, ularga dinning foydali va inson ma’ naviyatini yuksaltirisga xizmak qiladigan g' oyalari to'g'risida ma'lumot berish.",
+                    "ajdodlarimiz qoldirgan boy ilmiy-ma'naviy merosni o'rganish va unumli foydalanish to'g'risida ma'lumot berish.",
+                    "dinni tanqid qilish yoki ko'r-ko'rona maqtash maqsadi emas, balki salbiy jihatlarini o'rganish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Ahli sunna val jamoada aqidaviy mazhablarini to'g'ri javobda ko'rsating?",
+                options: [
+                    "Moturidiya va Ashariya",
+                    "Hanafiya va Molikiya",
+                    "Sunniylik va Shialik",
+                    "Moturidiya va Hanafiya"
+                ],
+                correct: 0
+            },
+            {
+                q: "Hozirgi kunda din tipologiyasida dinlarning quyidagi tasniflari mavjud:",
+                options: [
+                    "tarixiy-geografik jihatga ko‘ ra,etnik jihatga ko‘ ra,e’ tiqod qiluvchilarining soniga ko‘ ra,hozirgi davrda mavjudligi jihatidan (tirik va o‘ lik diniy tizimlar) va h.k.",
+                    "primitiv diniy tasavvurlar.",
+                    "millat dinlari - ma’ lum millatga xos bo‘ lib, boshqa millat vakillari o‘ ziga qabul qilmaydigan dinlar.",
+                    "jahon dinlari - dunyoda eng ko‘ p tarqalgan, kishilarning millati va irqidan qat’ i nazar unga e’ tiqod qilishlari mumkin bo‘ lgan dinlar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Bugungi kunda, dinshunoslikka bag‘ ishlangan adabiyotlarda asosan quyidagi tasnif keltiriladi:",
+                options: [
+                    "primitiv diniy tasavvurlar (urug‘ -qabila dinlari), millat dinlari - ma’ lum millatga xos bo‘ lib, boshqa millat vakillari o‘ ziga qabul qilmaydigan dinlar, millat dinlari, jahon dinlari.",
+                    "tarixiy-geografik jihatga ko‘ ra,etnik jihatga ko‘ ra,e’ tiqod qiluvchilarining soniga ko‘ ra,hozirgi davrda mavjudligi jihatidan (tirik va o‘ lik diniy tizimlar) va h.k.",
+                    "millat dinlari - ma’ lum millatga xos bo‘ lib, boshqa millat vakillari o‘ ziga qabul qilmaydigan dinlar.",
+                    "jahon dinlari - dunyoda eng ko‘ p tarqalgan, kishilarning millati va irqidan qat’ i nazar unga e’ tiqod qilishlari mumkin bo‘ lgan dinlar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Marakiz Osiyo hududida keng tarqalgan mazhab qaysi?.",
+                options: [
+                    "Hanafiylik.",
+                    "Molikiylik",
+                    "Hanbaliylik",
+                    "Shofeiylik"
+                ],
+                correct: 0
+            },
+            {
+                q: "Hinduizm dinining asosiy aqidalari.",
+                options: [
+                    "vedalarning muqaddasligi; guru (pir, ustoz)ning tan olinishi; muqaddas joylarga ziyoratga borish; sanskritning muqaddas til ekanligi; va nihoyat, sigirning muqaddas ekanligi.",
+                    "Vedalarni muqaddasligi, ro’ za tutish, kun bo’ yi ibodat qilish,sigirni muqaddasligi.",
+                    "sanskritning muqaddas til ekanligi; va nihoyat, sigirning muqaddas ekanligi, yilda bir marotaba ro’ za tutish,Upanishadalarni tan olish.",
+                    "Upanishadalarni tan olish, chorvaka-lokayata ta’ limotini tan olish, vedalarning muqaddasligi; guru (pir, ustoz)ning tan olinishi; muqaddas joylarga ziyoratga borish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Shiva xindlarda kimlarning ilohi hisoblanadi?.",
+                options: [
+                    "oddiy xalq ommasi – kambagallarning ilohi hisoblanadi.",
+                    "kshatriylarning muqaddas ilohi hisoblanadi.",
+                    "sevgi muxabbat ilohi hisoblanadi.",
+                    "vayshlar va kshatriylarning muqaddas ilohi hisoblanadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hinduizmdagi asosiy xudolar to’ g’ ri ko’ rsatilgan qatorni aniqlang?.",
+                options: [
+                    "Hinduizmda trimurti (uchlik) – Braxma, Vishnu, Shiva xudolari asosiy xudolari.",
+                    "Hinduizmda Krishna, Anusha. Braxma,Brixaspati.",
+                    "Braxma,Brixaspati. Javoxirlal neru, Krishna.",
+                    "Ravan, Braxma, Vishnu, Shiva xudolari asosiy xudolari."
+                ],
+                correct: 0
+            },
+            {
+                q: "Jaynizm ta’ limotining asoschisi to’ g’ ri ko’ rsatilgan qatorni aniqlang?.",
+                options: [
+                    "Rishabxa.",
+                    "Krishna.",
+                    "Braxma.",
+                    "Arishtanem."
+                ],
+                correct: 0
+            },
+            {
+                q: "Sikxizm dini asoschisi kim?",
+                options: [
+                    "Ranjid Singx.",
+                    "Farididdin Ganjishakar.",
+                    "Rishabxa.",
+                    "Brixaspati."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Avesto»ning ilk marta qaysi xukmdor davrida qanday alifboda ko‘ chirilgan?.",
+                options: [
+                    "«Avesto» mil. avv. I asrda Arshakiylar sulolasi davrida ilk marta oromiy alifbosida ko‘ chirilgan.",
+                    "«Avesto» mil. avv. II asrda SHopur II davrida ilk marta oromiy alifbosida ko‘ chirilgan.",
+                    "«Avesto» mil. avv. II asrda Xusrav I davrida ilk marta paxlaviy alifbosida ko‘ chirilgan.",
+                    "«Avesto» milodiy XVI asrda davrida ilk marta xind alifbosida ko‘ chirilgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Avesto» qanday bo‘ limlarni o‘ z ichiga oladi ?.",
+                options: [
+                    "«Avesto» - «Videvdat», «Yasna», «Visparad» va «Yasht» nomi bilan yuritiladigan bo‘ limlarni o‘ z ichiga oladi.",
+                    "«Avesto» - «Vedanda», «Vaysheshika», «Visparad» va «YAsht» nomi bilan yuritiladigan bo‘ limlarni o‘ z ichiga oladi.",
+                    "«Avesto» - «Videvdat», «YAsna», «Astika» va «Nastika» nomi bilan yuritiladigan bo‘ limlarni o‘ z ichiga oladi.",
+                    "«Avesto» - «Yajur», «Sansara», «Visparad» va «YAsht» nomi bilan yuritiladigan bo‘ limlarni o‘ z ichiga oladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Zardushtiylik ta’ limotiga ko‘ ra unga muqaddas kitob «Avesto»ni qaysi iloh in’ om etgan?.",
+                options: [
+                    "Axuramazda unga muqaddas kitob «Avesto»ni in’ om etgan.",
+                    "Axuraman unga muqaddas kitob «Avesto»ni in’ om etdi.",
+                    "Braxma unga muqaddas kitob «Avesto»ni in’ om etdi.",
+                    "Krishna unga muqaddas kitob «Avesto»ni in’ om etdi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Zardushtiylik ta’ limotiga ko‘ ra, birinchi inson kim bo‘ lgan?.",
+                options: [
+                    "birinchi inson Govmard (forscha - ho‘ kiz-odam) bo‘ lgan.",
+                    "birinchi inson Govmard Odam Ato bo‘ lgan.",
+                    "birinchi inson Xomosapines bo‘ lgan.",
+                    "birinchi inson Govmard (yunoncha - maymun-odam) bo‘ lgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Zardushtiylikda imon nechta narsaga asoslanadi va ular qaysilar?.",
+                options: [
+                    "Zardushtiylikda imon uchta narsaga asoslanadi: fikrlar sofligi, so‘ zning sobitligi, amallarning insoniyligi.",
+                    "Zardushtiylikda imon to’ rtta narsaga asoslanadi: fikrlar sofligi, so‘ zning sobitligi, amallarning insoniyligi,ezgu fikr.",
+                    "Zardushtiylikda imon beshta narsaga asoslanadi: ezgu fikr,ezgu amal, xallolik,poklik,amallarning insoniyligi.",
+                    "Zardushtiylikda imon ikkita narsaga asoslanadi: ezgu fikr,ezgu amal."
+                ],
+                correct: 0
+            },
+            {
+                q: "Zardushtiylar necha maxal ibodatni amalga oshirganlar?.",
+                options: [
+                    "Zardushtiylar kunlik Gohi - kunning goh, deb nomlanuvchi vaqtlarida besh mahal - Xavan goh (tongdan peshingacha), Rapitvin goh (peshindan so‘ ng), Uzarin goh (kun botishdan oldin), Aivisrutrim goh (kun botgandan so‘ ng), Ushaxin goh (yarim kechadan tongacha) ibodatni amalga oshirganlar.",
+                    "Zardushtiylar kunlik Gohi - kunning goh, deb nomlanuvchi vaqtlarida to’ rt mahal - Xavan goh (tongdan peshingacha), Rapitvin goh (peshindan so‘ ng), Uzarin goh (kun botishdan oldin), Aivisrutrim goh (kun botgandan so‘ ng), ibodatni amalga oshirganlar.",
+                    "Zardushtiylar kunlik Gohi - kunning goh, deb nomlanuvchi vaqtlarida ych mahal - Xavan goh (tongdan peshingacha), Uzarin goh (kun botishdan oldin), Aivisrutrim goh (kun botgandan so‘ ng) ibodatni amalga oshirganlar.",
+                    "rdushtiylar kunlik Gohi - kunning goh, deb nomlanuvchi vaqtlarida ikki mahal - Xavan goh (tongdan peshingacha), Ushaxin goh (yarim kechadan tongacha) ibodatni amalga oshirganlar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlikning asosiy g‘ oyasi nima?.",
+                options: [
+                    "Isoning odamzodning xaloskori «messiya» ekanligi va oxiratga yaqin kelishi kutilayotgan xaloskor.",
+                    "Isoning odamzodning xaloskori «messiya» ekanligi yahudiylikda mavjud bo‘ lib, oxiratga yaqin kelishi kutilayotgan xaloskor.",
+                    "Isoning odamzodning xaloskori oxiratga yaqin kelishi kutilayotgan xaloskor.",
+                    "Madxiying odamzodning xaloskori «messiya» ekanligi yahudiylikda mavjud bo‘ lib, oxiratga yaqin kelishi kutilayotgan xaloskor."
+                ],
+                correct: 0
+            },
+            {
+                q: "325 yili Rim imperatori Litsiniya nima maqsqdda I Butun Olam Xristian Soborini (o‘ tkazilgan 21 sobordan birinchisi) chaqirgan?.",
+                options: [
+                    "imperiya hududidagi xristian jamoalarini o‘ zaro kelishtirish va tartibga solish maqsadida Nikeya shahrida I Butun Olam Xristian Soborini (o‘ tkazilgan 21 sobordan birinchisi) chaqirgan.",
+                    "imperiya hududidagi turli dinlarga e’ tiqod qiluvchi jamoalarini o‘ zaro kelishtirish va tartibga solish maqsadida.",
+                    "imperiya hududidagi xalqlarni birlashtirish maqsadida Nikeya shahrida I Butun Olam Xristian Soborini (o‘ tkazilgan 21 sobordan birinchisi) chaqirdi.",
+                    "Rim imperatori Litsiniya imperiya hududidagi yahudiy jamoalarini o‘ zaro kelishtirish va tartibga solish maqsadida Nikeya shahrida I Butun Olam Xristian Soborini (o‘ tkazilgan 21 sobordan birinchisi) chaqirdi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristian cherkovining Katolik va Pravoslav (ortodoks) cherkovlariga ajralib ketishi sababini aniqlang.",
+                options: [
+                    "Rim papasi va Istambul patriarxining xristian olamida etakchilik uchun olib borgan raqobati oqibatida vujudga keldi.",
+                    "O’ zaro urushlar oqibatida.",
+                    "Salb yurishlari oqibatida.",
+                    "XVI asr boshlarida katolitsizmdan bir necha Evropa cherkovlari ajralib chiqishi natijasida xristianlikda protestantlik harakati vujudga keldi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Pravoslav oqimida sirli rasm-rusumlar muhim o‘ rin egallagan bo’ lib yshbu oqimdagi Poklanishning sirliligi nimada?.",
+                options: [
+                    "Unda dindor non va vino ko‘ rinishida o‘ z badanida Iso qonini abadiy hayotga tayyorlaydi.",
+                    "bunda dindorga Muqaddas ruhning ruhiy hayotga qaytaruvchi va chiniqtiruvchi ehsonlari ulashiladi.",
+                    "dindor o‘ z gunohlarini din peshvosi oldida tan oladi, din peshvosi esa uning gunohlarini Iso nomidan kechiradi.",
+                    "Bunda kelin-kuyov turmush qurish, farzand ko‘ rish va uni tarbiyalashga oq fotiha oladilar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Shom voliysi Muoviya xalifa Ali ibn Abu Tolibga qarshi chiqishining sababini aniqlang?.",
+                options: [
+                    "tezroq xalifa Usmon qotillarini topib jazolash talabini quyishi sababli.",
+                    "xalifalik faqat paygambar xonadonida meros sifatida o’ tishi kerak – deb fikrlovchi oqim tarafdorlarining noroziligi tufayli.",
+                    "asosan diniy-siyosiy nuqtai nazardan kelib chiqqan deb qaraladi.",
+                    "Xalifa Alining sobiq tarafdorlari Siffin jangidan keyin uni tashlab ketgan xorijiylar tufayli."
+                ],
+                correct: 0
+            },
+            {
+                q: "Payg‘ambardan keyin xalifalik kimga o’ tishi kerak?- degan masalada arablar necha toifaga bo’ lingan edi va ular qaysilar?.",
+                options: [
+                    "Birinchi – xalifa Ali tarafdorlari bulgan,Ikkinchi – xalifa Alining sobiq tarafdorlari,uchinchi – «ahli sunna val jamoa» guruhi.",
+                    "To’ rt toifaga bo’ lingan edi, ular firqachilik va adashish, xorijiylar va shialar guruhlari.",
+                    "Ikki toifaga bo’ lingan edi, ular sunniylar va shial. ",
+                    "To’ rt toifaga bo’ lingan edi, ular xorijiylar, qadariylar, shof’ iylar,ismoiliylar guruhlari."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Fiqh» so’ zi ……. ma’ nolarini bildiradi.",
+                options: [
+                    "«chuqur tushunish», «idrok etish», «bilish».",
+                    "«chuqur anglash», «izohlash»,«surishtirish».",
+                    "« izohlash », «idrok etish», «oldindan bilish».",
+                    "«his etish», «idrok etish», «oldindan bashorat qilish»."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Mazhab» arabcha so’ z bo’ lib, «yo’ nalish», «yo’ l», «diniy ta’ limot» ma’ nolarini bildiradi.",
+                options: [
+                    "«yo’ nalish», «yo’ l», «diniy ta’ limot».",
+                    "«yo’ nalish», «yo’ l», «ilmiy ta’ limot».",
+                    "«o’ qish», «yo’ nalish», «falsafiy ta’ limot».",
+                    "«toifa», «o’ zak», «diniy ta’ limot»."
+                ],
+                correct: 0
+            },
+            {
+                q: "Molikiy mazhabiga qaysi olim asos solgan?.",
+                options: [
+                    "madinalik olim imom Molik ibn Anas Abu Abdulloh (713-795) asos solgan.",
+                    "Muhammad ibn Idris Shofeiy (767-820) asos solgan.",
+                    "toshkentlik buuyk olim Muhammad ibn Ali ibn Ismoil Qaffol Shoshiy (904-976) asos slogan?.",
+                    "asoschisi Ahmad ibn Hanbal (780-855) asos slogan?."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hanbaliy mazhabi asoschisi…… hisoblanadi.",
+                options: [
+                    "Ahmad ibn Hanbal (780-855)",
+                    "Muhammad ibn Idris Shofeiy (767-820)",
+                    "imom Molik ibn Anas Abu Abdulloh (713-795)",
+                    "Abu Hanifa Nu’ mon ibn Sobit (699-767)"
+                ],
+                correct: 0
+            },
+            {
+                q: "Hanafiylik mazhabi asoschisi ….. bo’ lib, «Imomi A’ zam», ya’ ni eng buuyk imom laqabi bilan mashhur bo’ lgan.",
+                options: [
+                    "Abu Hanifa Nu’ mon ibn Sobit.",
+                    "Ahmad ibn Hanbal",
+                    "Muhammad ibn Idris Shofeiy",
+                    "Shoh Valiulloh Dehlaviy"
+                ],
+                correct: 0
+            },
+            {
+                q: "Muhammad payg‘ambar (alayhis-salom) hadislaridagi: «Alloh ummatimni zalolatda jamlamaydi», «Musulmonlar yaxshi deb bilgan narsa Allohning huzurida ham yaxshidir» degan fikr qaysi olim tomonidan rivoyat qilingan?.",
+                options: [
+                    "Hokim Naysaburiy.",
+                    "Shoh Valiulloh Dehlaviy",
+                    "Imom al Buxoriy",
+                    "At-Termiziy"
+                ],
+                correct: 0
+            },
+            {
+                q: "«Olimlar paygambarlarning merosxurlaridir. Paygambarlar dinor yoki dirham emas, balki ilmni meros qilib qoldirganlar» -deb xadisdan keltirilgan rivoyat qaysi olimga tegishli?.",
+                options: [
+                    "At-Termiziyga",
+                    "Imom al Buxoriyga",
+                    "Muhammad ibn Idris Shofeiyga.",
+                    "Abu Hanifa Nu’ mon ibn Sobitga."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizm dinining asosiy yo’nalishlari qaysilar?.",
+                options: [
+                    "Xinayana, Maxayana, Tszintu, Tyantay yoki Tenday, Tyantay, Tantrizm, ChanBuddizm, Dxiana, Lamaizm.",
+                    "Maxayana, Tszintu, Tyantay yoki Tenday, Tyantay, Tantrizm, Chan-Buddizm, Dxiana, Lamaizm.",
+                    "Daosizm, Maxayana, Tszintu, Tyantay, Tantrizm, Chan-Buddizm, Dxiana, Lamaizm.",
+                    "Xinayana, Maxayana, Tszintu, Tyantay yoki Tenday, Tyantay, Tantrizm, Chan-Buddizm, Dxiana."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistonda diniy tashkilotlar faoliyati qaysi qonun bilan tartibga solinadi?",
+                options: [
+                    "\"Vijdon erkinligi va diniy tashkilotlar to‘ g‘ risida\"gi qonun",
+                    "Konstitutsiya.",
+                    "Fuqarolik kodeksi",
+                    "Jinoyat kodeksi"
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekiston musulmonlari idorasi qachon tashkil etilgan?",
+                options: [
+                    "1943-yilda tashkil etilgan.",
+                    "1991- yilda tashkil etilgan.",
+                    "2000- yilda tashkil etilgan.",
+                    "1950- yilda tashkil etilgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekiston Respublikasining 2021 yil 5-iyul’ O’ PQ-699 son «Vijdon erkinligi va diniy tashkilotlar tugrisida»gi yangi tahrirdagi qonunda davlat tomonidan ro‘ yxatdan o‘ tkazish uchun qanday shart bajarilishi kerak?",
+                options: [
+                    "50 nafardan kam bo‘ lmasliklari nafar fuqaro tomonidan ariza topshirish.",
+                    "10 nafar fuqaro tomonidan ariza topshirish",
+                    "Har qanday fuqaro murojaat qilishi mumkin",
+                    "100 nafar fuqaro tomonidan murojaat."
+                ],
+                correct: 0
+            },
+            {
+                q: "Diniy tashkilotlarning davlatdan ajratilishi nimani anglatadi?",
+                options: [
+                    "Diniy tashkilotlar davlat ishlariga aralashmaydi.",
+                    "Diniy tashkilotlar davlatga tegishli bo‘ ladi.",
+                    "Diniy tashkilotlar davlat tomonidan boshqariladi.",
+                    "Davlat barcha diniy tashkilotlarni moliyalashtiradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistondagi yahudiylar sinagoglari asosan qaysi shaharlarda joylashgan?",
+                options: [
+                    "Toshkent, Samarqand, Buxoro.",
+                    "Andijon, Namangan, Farg‘ ona.",
+                    "Nukus, Urganch, Xiva",
+                    "Qarshi, Termiz, Jizzax."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islom dini ta’ limi beriladigan asosiy muassasa qaysi?",
+                options: [
+                    "Toshkent Islom Instituti.",
+                    "Sharqshunoslik universiteti",
+                    "Samarqand davlat universiteti.",
+                    "Toshkent davlat pedagogika universiteti."
+                ],
+                correct: 0
+            },
+            {
+                q: "Diniy tashkilotlarga qaysi davlat organi tomonidan ruxsatnoma beriladi?",
+                options: [
+                    "O‘ zbekiston Adliya vazirligi.",
+                    "Ichki ishlar vazirligi.",
+                    "Tashqi ishlar vazirligi.",
+                    "Oliy sud."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistonda Ramazon va Qurbon hayiti bayramlari qaysi maqomga ega?",
+                options: [
+                    "Davlat bayrami.",
+                    "Madaniy tadbir.",
+                    "Xalqaro bayram.",
+                    "Milliy festival."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistonning qaysi shaharlarida buddist ibodatxonalari mafjud?",
+                options: [
+                    "Toshkent.",
+                    "Samarqand.",
+                    "Buxoro",
+                    "Farg‘ ona"
+                ],
+                correct: 0
+            },
+            {
+                q: "Tasavvuf paydo bo‘ lganidan keyin, dastlab qaysi davlatlarda, keyinchalik qaysi mamlakatlarda keng tarqalgan?.",
+                options: [
+                    "dastlab arab mamlakatlarida, keyinchalik Yaqin va O‘ rta Sharq, Markaziy Osiyo, Shimoliy Hindiston, Pokiston, shimoli-g‘ arbiy Xitoy, Indoneziya kabi mamlakatlarga keng tarqalgan.",
+                    "dastlab fors mamlakatlarida, keyinchalik Evropa va O‘ rta Osiyo, SHimoliy Hindiston, Pokiston, shimoli-g‘ arbiy Xitoy, Tailand kabi mamlakatlarga keng tarqalgan.",
+                    "dastlab Eron mamlakatlarida, keyinchalik uzoq SHarq, Markaziy Osiyo, Janubiy Hindiston, Pokiston, shimoli-g‘ arbiy Eveopa, Indoneziya kabi mamlakatlarga keng tarqalgan.",
+                    "dastlab Evropa mamlakatlarida, keyinchalik O‘ rta SHarq, Markaziy Osiyo, Hindiston, Pokiston, Xitoy, Indoneziya kabi mamlakatlarga keng tarqalgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Yunoncha \"suf\" so‘ zi bizningcha hikmatdir. Shuning uchun faylasufga «filosufa», ya’ni «hikmatni suyuvchi» deb ism berilgan ushbu \"suffiya\" so‘ ziga berilgan ta’ rif qaysi allomaga tegishli?.",
+                options: [
+                    "Abu Rayxon Beruniyga.",
+                    "At Termiziyga",
+                    "Abu Nasr Farobiyga",
+                    "Abu Ali Ibn Sinoga."
+                ],
+                correct: 0
+            },
+            {
+                q: "So’ fiylikning poydevorini qurgan mashhur zohidlarning yirik namoyndasi ko’ rsatilgan qatorni aniqlang?.",
+                options: [
+                    "Hasan Basriy.",
+                    "Abdulloh ibn Muborak",
+                    "Sahl ibn Abdulloh Tustariy",
+                    "Abdulloh Horis Muhosibiy Basriy"
+                ],
+                correct: 0
+            },
+            {
+                q: "Ayollar orasidan yetishib chiqqan mashhur zohidlardan birinchisi kim bo’ lgan?.",
+                options: [
+                    "Robiya Adaviya.",
+                    "Uvaysiy.",
+                    "Maxzuna",
+                    "Gulbadanbegim."
+                ],
+                correct: 0
+            },
+            {
+                q: "“ Nafs Alloh tomonidan yaratilgan. U Allohni bilishga vositadir. Zero, Rasuli akram aytganlar: “ Kim nafsini tanisa, Allohni taniydi (Man arafa nafsahu faqad arafa rabbahu)” -ushbu ibratli fikrlar qaysi tasavvufchi allomaga tegishli?.",
+                options: [
+                    "Suhayl ibn Abdulloh Tustariy",
+                    "Abu Hasan ibn Muhammad Nuriy",
+                    "Robiya Adaviya.",
+                    "Abdulloh Horis Muhosibiy Basriy."
+                ],
+                correct: 0
+            },
+            {
+                q: "Shayxul-mashoyix mutasavvuflarning qayd qilishicha, tasavvuf-",
+                options: [
+                    "nafs lazzatlaridan voz kechib nafs manzillarini bosib o‘ tib olloh vasliga etishishdir.",
+                    "-«insonning xudoga, insonning haqqa», «inson olloh uchun» kabi g‘ oyalar.",
+                    "-Nafs Alloh tomonidan yaratilgan. U Allohni bilishga vositadir.",
+                    "-oddiy hayot kechirish, faqirlik, siyosatga passiv munosabatda bo‘ lish, barcha qiyinchiliklarga sabr va sukut bilan javob qaytarish orqali nafsni yengishdir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Tasavvuf ta’ limotida so‘ fining ruhiy kamolotga erishish yo‘ li nechta bosqichdan iborat va ular noomi to’ g’ ri ko’ rsatilgan qatorni aniqlang ?.",
+                options: [
+                    "4 ta bosqichdan iborat bo’ lib ular quyidagilar: shariat, tariqat, ma’ rifat, haqiqat.",
+                    "2 ta bosqichdan iborat bo’ lib ular-Ma’ rifat va kamolot.",
+                    "3 ta bosqichdan iborat va ular; Balog’ at,etuklik,kamolot.",
+                    "5 ta bosqichdan iborat bo’ lib ular quyidagilar: shariat, tariqat, ma’ rifat, kamolot,haqiqat."
+                ],
+                correct: 0
+            },
+            {
+                q: "Markaziy Osiyo - Turkiston zaminida keng tarqalgan tariqatlari…",
+                options: [
+                    "qodiriya, yassaviya, kubroviya, va naqshbandiya.",
+                    "xanafiya, yassaviya, kubroviya, va naqshbandiya.",
+                    "xanbaliya, molikiya, kubroviya, va naqshbandiya.",
+                    "qodiriya, yassaviya, kubroviya, va shof’ iya."
+                ],
+                correct: 0
+            },
+            {
+                q: "Bizda G‘ avsul A’ zam, shayxul-mashoyix, avliyolar sultoni nomi bilan mashhur bo’ lgan tasavvufchi alloma kim?.",
+                options: [
+                    "Qodiriya sulukining asoschisi Sayyid Abduqodir.",
+                    "Yassaviya sulukining asoschisi butun SHarqda mashhur siymo Ahmad Yassaviydir.",
+                    "Naqshbandiya sulukining asoschisi hazrat Bahouddin Naqshbanddir.",
+                    "Abduholiq G‘ ijduvoniydir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yusuf Hamadoniy, Abduholiq G‘ ijduvoniy va Bahouddin Naqshband asos solgan tariqat yo‘ lining asosiy qoidasi nechta va ular qaysilar?.",
+                options: [
+                    "10 ta Xilvat dar anjuman; Safar dar vatan; Nazar dar qadam; Xush dardam; YOdkard; Bozgasht; Nigohdosht; YOddosht; Vuqufi zamoniy;Vuqufi qalbiy.",
+                    "9 ta Tavba,Vara,Zuhd,Faqr,Sabr,Xavf,Rajo,Tavakkul,Rizo.",
+                    "8ta Vara,Zuhd,Faqr,Sabr,Xavf,Rajo,Tavakkul,Rizo.",
+                    "6 ta- Yodkard; Bozgasht; Nigohdosht; Yoddosht; Vuqufi zamoniy;Vuqufi qalbiy;"
+                ],
+                correct: 0
+            },
+            {
+                q: "«Konfessiya» so‘ zi (lotincha – «confessio») qanday ma’ noni anglatadi?.",
+                options: [
+                    "o‘ zbek tiliga aynan tarjima qilinganda «e’ tiqod qilish», degan ma’ noni anglatadi.",
+                    "o‘ zbek tiliga aynan tarjima qilinganda ««iboratga kelmaydigan ishoratlar»», degan ma’ noni anglatadi.",
+                    "arab tiliga aynan tarjima qilinganda «« ishoratlar»», degan ma’ noni anglatadi.",
+                    "o‘ zbek tiliga aynan tarjima qilinganda ««guruxlar,toifalar»», degan ma’ noni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Mutaxassislar hozirgi kunda nechta konfessiyalar mavjud, deb hisoblaydilar?.",
+                options: [
+                    "taxminan 1000 dan ortiq diniy konfessiyalar mavjud, deb hisoblaydilar.",
+                    "600ta  diniy konfessiyalar mavjud, deb hisoblaydilar.",
+                    "16ta  diniy konfessiyalar mavjud, deb hisoblaydilar.",
+                    "taxminan 100 dan ortiq diniy konfessiyalar mavjud, deb hisoblaydilar"
+                ],
+                correct: 0
+            },
+            {
+                q: "Yangi diniy harakatlar (YaDH) deganda qanday diniy guruhlar va oqimlar nazarda tutiladi?.",
+                options: [
+                    "XX asrning 70-yillarida Evropa va AQSHda tarqalgan noan’ anaviy diniy guruhlar va oqimlar nazarda tutiladi.",
+                    "XX asrning 70-yillarida O’ rta Osiyo va Evropada tarqalgan noan’ anaviy diniy guruhlar va oqimlar nazarda tutiladi.",
+                    "XIX asrning 80-yillarida Afrika va Arab mamlakatlarida tarqalgan noan’ anaviy diniy guruhlar va oqimlar nazarda tutiladi.",
+                    "XXI asrning 20-yillarida Markaziy Osiyo mamlakatlarida tarqalgan noan’ anaviy diniy guruhlar va oqimlar nazarda tutiladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Protestantlarning «ikkilamchi» birlashmalari to’ g’ ri ko’ rsatilgan qatorni aniqlang?.",
+                options: [
+                    "«ikkilamchi» birlashmalari – «Yahve shohidlari» («Svideteli Iegovo»), «Oxirgi kun avliyolari Iso Masih cherkovi» (mormonlar), «Masih cherkovi» (Boston harakati);",
+                    "«Mun birlashtirish cherkovi», «Vissarion oxirgi Ahdi cherkovi», «Oq birodarlar»;",
+                    "«Xristian ilmi», «Ron Xabbard saentologiya markazi», «Kloneyd», «Oq ekologlar» harakati;",
+                    "«Runvira» ukrain milliy e’ tiqodi cherkovi, Rossiya jarangli kedrlari, Omsk «qadimgi diniy e’ tiqodiga qaytish kulti» va boshqalar kiradi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Soxta xristian harakatlar qaysi guruxlar kiradi?.",
+                options: [
+                    "«Mun birlashtirish cherkovi», «Vissarion oxirgi Ahdi cherkovi», «Oq birodarlar.",
+                    "«Tirik axloq»(Agni yoga), «Krishnani anglash jamiyati», «Transsendental meditatsiya», «Aum-Sinrikyo», «Saxadja-yoga» va boshqalar.);",
+                    "«ikkilamchi» birlashmalari – «Yahve shohidlari» («Svideteli Iegovo»), «Oxirgi kun avliyolari Iso Masih cherkovi» (mormonlar), «Masih cherkovi» (Boston harakati);",
+                    "Xristian ilmi», «Ron Xabbard saentologiya markazi», «Kloneyd», «Oq ekologlar» harakati;"
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlik dinining asosiy mazhablari qaysilar?.",
+                options: [
+                    "«Katolik, provaslavlik, protestantlik",
+                    "« Katolik, provaslavlik, hinduizm",
+                    "Katolik, provaslavlik, jaynizm",
+                    "Katolik, baptizm, satanizm"
+                ],
+                correct: 0
+            },
+            {
+                q: "Markaziy Osiyoda qaysi aqidaviy ta’ limot keng tarqalgan?",
+                options: [
+                    "«Moturidiylik",
+                    "«Ashariylik",
+                    "«Molikiylar",
+                    "Buhoriylar"
+                ],
+                correct: 0
+            },
+            {
+                q: "«Sekta»so‘ zi, qanday ma’ noni anglatadi ?.",
+                options: [
+                    "eng umumiy ma’ noda, muayyan diniy, siyosiy yoki falsafiy qarashlarga ergashuvchilar guruhini anglatadi.",
+                    "eng umumiy ma’ noda, muayyan ilmiy, siyosiy yoki ma’ naviy qarashlarga ergashuvchilar guruhini anglatadi.",
+                    "diniy, siyosiy,ijtimoiy,madaniy yoki falsafiy qarashlarga ergashuvchilar guruhini anglatadi.",
+                    "muayyan diniy qarashlarga va oqimlarga ergashuvchilar guruhini anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yer yuzida«Satanizm» deb ataladigan sekta tarafdorlarining miqdori qancha?.",
+                options: [
+                    "5 mlndan ortiq.",
+                    "100 mln.dan ortiq.",
+                    "100000 atrofida.",
+                    "500000 dan ortiq."
+                ],
+                correct: 0
+            },
+            {
+                q: "Jahon xristianlarini birlashtirish yo‘ lidagi Muqaddas Ruh assotsiatsiyasi («Assotsiatsiya Svyatogo Duxa za ob’ edinenie mirovogo xristianstva» (ASD-OMX) bo‘ lib, ushbu tashkilot yana qanday nomlar bilan ataladi?.",
+                options: [
+                    "«Mun San Men birlashtirish cherkovi», «Birlashtirish harakati», «Munchilar» («Munist»)",
+                    "«Mun birlashtirish cherkovi», «Vissarion oxirgi Ahdi cherkovi», «Oq birodarlar»;",
+                    "«Krishnani anglash jamiyati», «Transsendental meditatsiya», «Aum-Sinrikyo», «Saxadja-yoga» va b.);",
+                    "«Xristian ilmi», «Ron Xabbard saentologiya markazi», «Kloneyd», «Oq ekologlar» harakati;"
+                ],
+                correct: 0
+            },
+            {
+                q: "Qachon qaysi qit’ alarda«payg‘ ambarlik» va «armageddonizm» epidemiyalari avj oldi?.",
+                options: [
+                    "XIX asr o‘ rtalari XX asr boshlariga kelib Evropa, Amerika va Osiyo qit’ alarida.",
+                    "XX asr o’ xirlari XXI asr boshlariga kelib Amerika va Osiyo qit’ alarida.",
+                    "XVIII asr o‘ rtalari XIX asr boshlariga kelib Evropa va Osiyo qit’ alarida.",
+                    "XIX asr o‘ rtalari XX asr boshlariga kelib Amerika va Evroosiyo qit’ alarida."
+                ],
+                correct: 0
+            },
+            {
+                q: "Yahve shohidlari (yoki Iegov shohidlari) yo‘ nalishiga kim qachon asos slogan?.",
+                options: [
+                    "1873 yilda Charlz Teyz Rassel (1852-1916) tomonidan asos solingan.",
+                    "Jozef Smit (1805-1844) ismli shaxs tomonidan asos solingan.",
+                    "Avreliy Avgustin shaxs tomonidan asos solingan.",
+                    "Foma Akvinskiy tomonidan asos solingan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Bahoiylik diniy yo‘ nalish qachon va qayrda vujudga kelgan?.",
+                options: [
+                    "Bahoiylik – XIX asrda Eronda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
+                    "Bahoiylik – XX asrda Misrda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
+                    "Bahoiylik – XIX asrda Arabistonda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
+                    "Bahoiylik – XIV asrda Buxoroda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Bahoiylik ta’ limotining asoslarini qaysi asarlar tashkil qiladi?.",
+                options: [
+                    "Bahoulloning «Kitobi Aqdas» («Eng muqaddas kitob») va «Kitobi Iqon» («Mustahkam ishonch kitobi») asarlari.",
+                    "Bahoulloning «Kitobi AL Nujum» («Osmon ilmlari kitobi») va «Kitobi Iqon» («Mustahkam ishonch kitobi») asarlari",
+                    "«Tanlangan yozuvlar», «Tanlangan hadislar», «Tanlangan oyatlar» asarlar.",
+                    "B.Mamajonov tomonidan yozilgan va noqonuniy tarzda chop etilgan, diniy va ilmiy asossiz yozilgan «Ma’ rifat», «Tilak», «Namoz-Sig‘ inish», «Rost-Qur’ on» kitoblari."
+                ],
+                correct: 0
+            },
+            {
+                q: "Missionerlik so‘ zi qanday ma’ nolarni anglatadi?.",
+                options: [
+                    "asli lotincha bo‘ lib, «yuborish», «vazifa topshirish» degan ma’ nolarni anglatadi.",
+                    "asli lotincha bo‘ lib, «qutilish», «ozod bo’ lish» degan ma’ nolarni anglatadi.",
+                    "asli asli yunoncha bo‘ lib, «yuborish», «vazifa topshirish» degan ma’ nolarni anglatadi.",
+                    "arabcha bo‘ lib, «tobe bo’ lish», «ixtiyorini topshirish» degan ma’ nolarni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Prozelitizm so‘ zi qanday ma’ nolarni anglatadi?.",
+                options: [
+                    "to‘ g‘ ridan-to‘ g‘ ri biron bir dinga ishongan fuqaroni o‘ z dinidan voz kechishga va o‘ zga dinni qabul qilishga qaratilgan harakatlarni anglatadi.",
+                    "to‘ g‘ ridan-to‘ g‘ ri biron bir dinga ishonish va e’ tiqod qilishni anglatadi.",
+                    "Biror fuqaroni o‘ z dinidan voz kechishga va o‘ zga dinni qabul qilishga qaratilgan majburiy harakatlarni anglatadi.",
+                    "to‘ g‘ ridan-to‘ g‘ ri biron bir dinga ishongan dindorni o‘ z dinidan voz kechmaslikka va o‘ zga dinni xurmat qilishga qaratilgan harakatlarni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dastlabki xalqaro xristian missiyalari, qachon va qayrda paydo bo‘ lgan edi?.",
+                options: [
+                    "1910 yilda SHotlandiyaning Edinburg shahrida.",
+                    "1800 yilda AQSHning Vashington shtatida.",
+                    "1952 yilda Isroilda.",
+                    "1910 yilda Niderlandiyaning Edinburg shahrida paydo bo‘ lgan edi."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Butun dunyoda universitet va kollejlarda 37 million talaba tahsil oladi. Ularning ko‘ plari 20 yildan so‘ ng yirik mansablarni egallashadi»-usbu statistik ma’ lumot va fikr qaaysi missionerlik nazariyotchisu=iga tegishli?.",
+                options: [
+                    "Patrik Djonstoun.",
+                    "Abxay Charan De.",
+                    "Mirzo G‘ ulom Ahmad.",
+                    "Mirza Husayn Ali Nuriy"
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristian nazariyotchisi Luis Bush xristian missionerlari uchun tuzgan dasturi qanday nomlangan?.",
+                options: [
+                    "«10/40 Oyna».",
+                    "«Iegovo shohidlari»",
+                    "Programma maksimum.",
+                    "«10/30 Meridian»."
+                ],
+                correct: 0
+            },
+            {
+                q: "Missionerlar Uyma-uy yurib «Xushxabar» yetkazish usulining o‘ ziga xos xususiyatlari qaysilar?.",
+                options: [
+                    "odamlar bilan kunning dolzarb masalalari haqida suhbatlashish, ularning dardlariga qiziqish bildirish va ushbu muammolardan chiqish yo‘ llarini ko‘ rsatib berishni taklif qilib, o‘ z tashkilotlariga jalb qilishga asoslanadi.",
+                    "muayyan hududda «tayanch nuqta»ni shakllantirish va unga suyangan holda yaqin qo‘ shnilar orasida uyma-uy yurib adabiyotlarni tarqatish, maktab o‘ quvchilari va yoshlar orasida targ‘ ibot ishlarini olib borish.",
+                    "odamlar dardlariga da’ vo toppish, ushbu muammolardan chiqish yo‘ llarini ko‘ rsatish, moddiy yordam ko’ rsatish va o‘ z tashkilotlariga jalb qilishga asoslanadi.",
+                    "yaqin qo‘ shnilar orasida uyma-uy yurib adabiyotlarni tarqatish, maktab o‘ quvchilari va yoshlar orasida targ‘ ibot ishlarini olib borish."
+                ],
+                correct: 0
+            },
+            {
+                q: "Adventistlarning dunyo bo‘ yicha qancha o‘ quv markazlari mavjud?.",
+                options: [
+                    "5000 dan ortiq.",
+                    "100 dan ortiq.",
+                    "1000 dan ortiq.",
+                    "5mlnga yaqin."
+                ],
+                correct: 0
+            },
+            {
+                q: "Bir necha ming kishilik mahalliy protestantlarni o‘ z ichiga olgan «Xalq ibodatxonasi» nomli jamoa kim tomonidan tuzilgan?.",
+                options: [
+                    "o‘ tgan asrning 70-yillarida AQSHning San-Fransisko shahrida Jim Jons ismli shaxs tomonidan.",
+                    "o‘ tgan asrning 80-yillarida Angliyning kembridj shahrida Jonson ismli shaxs tomonidan.",
+                    "XIX asrning 80-yillarida Rossiyaning Tver shahrida Aleksandr ismli shaxs tomonidan.",
+                    "o‘ tgan asrning 70-yillarida Angliyning kembridj shahrida Jon Berkli ismli shaxs tomonidan."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Bir diniy konfessiyadagi dindorlarni boshqasiga kiritishga qaratilgan xatti harakatlar (prozelitizm), shuningdek boshqa har qanday missionerlik faoliyati man etiladi. Ushbu qoidaning buzilishiga aybdor bo‘ lgan shaxslar qonun hujjatlarida belgilangan javobgarlikka tortiladilar» ushvu modda qaysi qoninga tegishli?.",
+                options: [
+                    "«Vijdon erkinligi va diniy tashkilotlar to‘ g‘ risida»gi Qonunning 7-modda, 3-bandi",
+                    "«Vijdon erkinligi va diniy tashkilotlar to‘ g‘ risida»gi Qonun",
+                    "«Ta’ lim to‘ g‘ risida»gi Qonunning 8-moddasi.",
+                    "«Vijdon erkinligi va diniy tashkilotlar to‘ g‘ risida»gi Qonunning 9-modda, 1-bandi."
+                ],
+                correct: 0
+            },
+            {
+                q: "1992 yilda Xitoyda tuzilgan va 2 milliondan ortiq tarafdori bo‘ lgan «Falungun» sektasi asoschisi kim?.",
+                options: [
+                    "Lyu Xunchji/.",
+                    "Jim Jons",
+                    "Devid Koresh.",
+                    "Jonson."
+                ],
+                correct: 0
+            },
+            {
+                q: "Ekstremizm so’ zi qanday ma’ noni bildiradi?.",
+                options: [
+                    "Ekstremizm (lotincha – «aql bovar qilmas darajada», «haddan oshish») degan ma’ noni anglatadi.",
+                    "Ekstremizm (Inglizcha – «aql bovar qilmas darajada», «haddan oshish») degan ma’ noni anglatadi.",
+                    "Ekstremizm (lotincha – «Yuqori darajada», «Xaqiqatni anglash») degan ma’ noni anglatadi.",
+                    "Ekstremizm (Yunoncha – «aql bovar qilmas darajada», «haddan oshish») degan ma’ noni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Diniy ekstremizm qanday ma’ noni anglatadi?.",
+                options: [
+                    "jamiyat uchun an’ anaviy bo‘ lgan diniy qadriyatlar va aqidalarni rad etish, ularga zid g‘ oyalarni aldov va zo‘ rlik bilan targ‘ ib qilishga asoslangan nazariya va amaliyotni anglatadi.",
+                    "jamiyatda qabul qilingan qonun-qoidalarga zid radikal qarashlar va harakatlarni anglatadi.",
+                    "jamiyat uchun an’ anaviy bo‘ lgan diniy qadriyatlar va aqidalarni rad etishni anglatadi.",
+                    "Jamiyatga zid g‘ oyalarni ixtiyoriy yo’ l bilan targ‘ ib qilishga asoslangan nazariya va amaliyotni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Fundamentalizm tushunchasining ma’ nosi-",
+                options: [
+                    "(lotincha – «asos») tushunchasining ma’ nosi muayyan ijtimoiy hodisaning dastlabki ko‘ rinishini anglatadi.",
+                    "jamiyatda qabul qilingan qonun-qoidalarga zid radikal qarashlar va harakatlarni anglatadi.",
+                    "(lotincha – «Yuqori darajada», «Xaqiqatni anglash») degan ma’ noni anglatadi.",
+                    "(Yunoncha – «aql bovar qilmas darajada», «haddan oshish») degan ma’ noni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Diniy fundamentalizm – qanday mazmundagi ta’ limotini anglatadi?.",
+                options: [
+                    "«ma’ lum din vujudga kelgan ilk davriga qaytish va bu yo‘ l bilan zamonaning barcha muammolarini hal qilish mumkin», degan fikrni ilgari surish ta’ limotini anglatadi.",
+                    "jamiyatda qabul qilingan qonun-qoidalarga zid radikal qarashlar va harakatlarni anglatadi.",
+                    "jamiyat uchun an’ anaviy bo‘ lgan diniy qadriyatlar va aqidalarni rad etishni anglatadi.",
+                    "(Yunoncha – «aql bovar qilmas darajada», «haddan oshish») degan ma’ noni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "(Arab. – «aqida» – «ishonch», «biror narsani ikkinchisiga bog‘ lash») muayyan sharoitda, biron-bir g‘ oyaga qat’ iy ishonib, uni mutlaqlashtirish asosida shakllangan qoida va tartiblarni sharoit, holat, vaziyatni hisobga olmagan holda, ko‘r-ko‘ rona qo‘ llash yoki shunga urinishni anglatadi- degan ta’ rif qaysi mavzuga tegishli?.",
+                options: [
+                    "Aqidaparastlikka",
+                    "Terrorizmga:",
+                    "Diniy fundamentalizmga.",
+                    "Diniy ekstremizmga."
+                ],
+                correct: 0
+            },
+            {
+                q: "(arab. – «g‘ uluv ketish», «chuqur ketish») o‘ z fikr-mulohaza va dunyoqarashi to‘ g‘ riligiga o‘ ta qattiq ishonib, boshqa diniy e’ tiqodlarga murosasiz munosabatda bo‘ lishni anglatadi- degan ta’ rif qaysi mavzuga tegishli?.",
+                options: [
+                    "Mutaassiblikka tegishli.",
+                    "Aqidaparastlik tegishli..",
+                    "Terrorizmga tegishli.:",
+                    "Diniy ekstremizmga tegishli.."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Albatta, din osonlikdir. Kim dinda chuqur ketsa, u engiladi»-deb xadisdan rivoyat qilingan misol qaysi xadisshunos allomaga tegishli?.",
+                options: [
+                    "Abu Hurayra.",
+                    "Imom Buxoriyga.",
+                    "Abu Rayxon Beruniyga.",
+                    "Abduxoliq G’ ijduvoniyga."
+                ],
+                correct: 0
+            },
+            {
+                q: "Terrorizm so’ zining lug’ aviy ma’ nosi.",
+                options: [
+                    "(lotincha – «qo‘ rqitish», «vahimaga solish»)",
+                    "(arab. – «g‘ uluv ketish», «chuqur ketish»)",
+                    "(arab. – «aqida» – «ishonch», «biror narsani ikkinchisiga bog‘ lash»)",
+                    "(lotincha – «Yuqori darajada», «Xaqiqatni anglash»)."
+                ],
+                correct: 0
+            },
+            {
+                q: "Terrorizm qanday faoliyat?.",
+                options: [
+                    "aholining keng qatlamlarida vahima va qo‘ rquv uyg‘ otish, jamiyatda beqarorlik keltirib chiqarish orqali davlat hokimiyatini egallash maqsadiga qaratilgan jinoiy faoliyat.",
+                    "o‘ z fikr-mulohaza va dunyoqarashi to‘ g‘ riligiga o‘ ta qattiq ishonib, boshqa diniy e’ tiqodlarga murosasiz munosabatda bo‘ lishiga undaydigan amaliy faoliyat.",
+                    "o‘ z fikr-mulohaza va dunyoqarashi to‘ g‘ riligiga o‘ ta qattiq ishonib, boshqa diniy e’ tiqodlarga murosasiz munosabatda bo‘ lishga undaydigan ma’ naviy ta’ sir.",
+                    "amiyatda qabul qilingan qonun-qoidalarga zid radikal qarashlar va harakatlarni amalga oshuruvchi faoliyat."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Xalqaro terrorizm» tushunchasi qanday faoliyatni ifodalaydi?.",
+                options: [
+                    "«Xalqaro terrorizm» tushunchasi davlatlar, xalqaro tashkilotlar, siyosiy partyia va harakatlarni beqarorlashtirishga qaratilgan siyosiy qo‘ poruvchilik faoliyatini ifodalaydi.",
+                    "«Xalqaro terrorizm» «Aholini dahshatga solish va har qanday ijtimoiy tashkillashuvni yo‘ q qilish maqsadida biror bir vositani qo‘ llash» faoliyatini ifodalaydi.",
+                    "«Xalqaro terrorizm» jamiyat uchun an’ anaviy bo‘ lgan diniy qadriyatlar va aqidalarni rad etuvchi faoliyatini ifodalaydi.",
+                    "xalqaro huquq himoyasidagi ob’ ekt yoki sub’ ektlarga qarshi qaratilgani faoliyatini ifodalaydi."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Musulmon birodarlar» jamoasi («Jamoat al-Ixvon al-muslimin») qachon va kim tomonidan asos solingan?.",
+                options: [
+                    "«Musulmon birodarlar» harakatiga 1928 yil mart oyida Misrning Ismoiliya shahrida Hasan al-Banno (1906-1949) tomonidan asos solingan.",
+                    "1950-1960 yillarda Sayyid Qutb tomonidan asos solingan.",
+                    "Falastinlik Taqiyiddin Nabahoniy (1909-1979) mazkur ekstremistik tashkilotning asoschisi hisoblanadi.",
+                    "Misr Prezident Husniy Muborak tomonidan asos solingan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hizbut-tahrir al-islomiy. (Islom ozodlik partiyasi)yoki «Hizbchilar», «tahrirchilar» deb ataluvchi ekstremistik tashkilotning asoschisi kim xisoblanadi?.",
+                options: [
+                    "Falastinlik Taqiyiddin Nabahoniy.",
+                    "Ato Abu Rushta (Abu YOsin).",
+                    "Hasan al-Banno",
+                    "Misr Prezident Husniy Muborak."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Akromiylar». Xarakati qachon,qayerda va kim tomonidan asos solingan?.",
+                options: [
+                    "1992yilda Akrom Yo‘ ldoshev (1963-2009) tomonidan Andijonda shakllantirilgan.",
+                    "Falastinlik Taqiyiddin Nabahoniy tomonidan 1998-yilda.",
+                    "Misr Prezident Husniy Muborak tomonidan 1998-yilda.",
+                    "Ben ladin 2001 yili JARda"
+                ],
+                correct: 0
+            },
+            {
+                q: "«Iroq va SHom islom davlati» (ISHID) yoki «Islom davlati» nomli terroristic tashkilotning dastlabki asoschilari va raxbarlari to’ g’ ri ko’ rsatilgan javobni toping?",
+                options: [
+                    "Abu Mus’ ab Zarqoviy, Abdulloh Rashid Bag‘ dodiy, Ibrohim Avvad al-Badriy al Husayniy), Abu Bakr Bag‘ dodiy.",
+                    "Ato Abu Rushta (Abu YOsin),Hasan al-Banno, Abu Mus’ ab Zarqoviy.",
+                    "Abu Umar Bag‘ dodiy, Taqiyiddin Nabahoniy, Husniy Muborak.",
+                    "Hasan al-Banno ,Abdulloh Rashid Bag‘ dodiy, Ibrohim Avvad al-Badriy al-Husayniy), Abu Bakr Bag‘ dodiy."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekiston Respublikasining «Terrorizmga qarshi kurash to‘ g‘ risida»gi qonuni qachon qabul qilingan?.",
+                options: [
+                    "(2000 yil 15 dekabr);",
+                    "(1994 yil 22 sentyabr);",
+                    "(2001 yil 29 avgust);",
+                    "(2021 yil 29 avgust):"
+                ],
+                correct: 0
+            },
+            {
+                q: "Dastlab Kibermakon tushunchasi qachon va kim tomonidan qo’ llanilgan?.",
+                options: [
+                    "Ushbu atama 1984 yilda Uilyam Gibsonning «Neyromant» («Neuromancer») romanida qo‘ llanilgan.",
+                    "Ushbu atama 1988 yilda Uilyam Gibsonning «Neyromant» («Neuromancer») romanida qo‘ llanilgan.",
+                    "Ushbu atama 1938 yilda Teoder Drayzerning «Titan» romanida qo‘ llanilgan.",
+                    "Ushbu atama 1984 yilda Jyul Vernning «Suv ostida80ming mil» romanida qo‘ llanilgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Insonlararo o‘ zaro munosabatlardagi xar qanday ziddiyat – bu….",
+                options: [
+                    "axborotlar ziddiyatidir.",
+                    "Insonlar o’ rtasidagi boylik talashib yuzaga kelgan ziddiyatdir",
+                    "Davlatlar o’ rtasidagi ziddiyatidir.",
+                    "Millatlar o’ rtasidagi ziddiyatidir."
+                ],
+                correct: 0
+            },
+            {
+                q: "«axborot urushi» atamasi ilk bor kim tomondan qachon ishlatilgan?.",
+                options: [
+                    "1976 yil «Boeing» kompaniyasi uchun tayyorlangan «Qurol tizimi va axborot urushi» deb nomlangan hisobotda Tomas Rona tomonidan ishlatilgan.",
+                    "1938 yilda Teoder Drayzer tomonidan.",
+                    "1988 yilda Uilyam Gibson tomonidan.",
+                    "Ushbu atama 1984 yilda Uilyam Gibsonning «Neyromant» («Neuromancer») romanida qo‘ llanilgan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Qachon va kim «Axborot operatsiyalarining birlashgan doktrinasi»ni amalga oshirishga kirishdi?.",
+                options: [
+                    "1998 yil oktyabrda AQSH mudofaa vazirligi tomonidan.",
+                    "1976 yil «Boeing» kompaniyasi uchun tayyorlangan «Qurol tizimi va axborot urushi» deb nomlangan hisobotda Tomas Rona tomonidan.",
+                    "Misr Prezident Husniy Muborak tomonidan 1998-yilda./",
+                    "2021 yil Rossiya mudofaa vazirligi tomonidan."
+                ],
+                correct: 0
+            },
+            {
+                q: "Internet tomonidan yaratilgan «butun dunyo o‘ rgimchak to‘ ri» inson ehtiyojlari va qiziqishlaridan kelib chiqqan holda turli mazmundagi axborotlar, ko‘ ngilochar dasturlar orqali qulayliklar yaratdi vayaratilgan bunday imkoniyatlar o‘z maqsadlariga etishish uchun mutaassib oqimlar tomonidan qanday maqsadlarda foydalanilmoqda ?.",
+                options: [
+                    "Yangi a’ zolarni jalb etish, Targ‘ ibot maqsadida, Mahoratni oshirish, Mablag‘ jamg‘ arish, Psixologik ko‘ rash, Terrorchilarni tayyorlash va ko‘ rsatmalar berish, Qo‘ poruvchilikni rejalashtirish va boshqarish.",
+                    "Yangi mamlakatlarni egallash, Terrorchilarni tayyorlash va ko‘ rsatmalar berish, Qo‘ poruvchilikni rejalashtirish va boshqarish.",
+                    "Yangi a’ zolarni jalb etish, Targ‘ ibot maqsadida, Mahoratni oshirish, Mablag‘ jamg‘ arish, Terrorchilarni tayyorlash va ko‘ rsatmalar berish, Boshqalarni tobe qilish.",
+                    "Targ‘ ibot maqsadida, Mahoratni oshirish, Mablag‘ jamg‘ arish, Psixologik kurash, Insonni ruxiy tarbiyalash."
+                ],
+                correct: 0
+            },
+            {
+                q: "Hozirda davlat bilan din (diniy tashkilotlar) o‘ rtasidagi munosabatlarni tartibga solishning turli shakllari mavjud bo‘ lib, ular bugunga kelib quyidagi uchta asosiy turkumga ajratiladi:",
+                options: [
+                    "Davlat-diniy tashkilot modeli, Separatsion, ya’ ni davlat dindan ajratilganligiga asoslangan model, Kooperatsion – neytralitet modeli.",
+                    "Siyosiy-diniy tashkilot modeli, davlat dinga bog’ liqligiga asoslangan model, Kooperatsion – neytralitet modeli.",
+                    "Ijtimoiy-siyosiy tashkilotlar modeli, davlat dindan ajratilganligiga asoslangan model, aloxida – neytralitet modeli.",
+                    "Umuminsoniy tashkilotlar modeli, Separatsion, ya’ ni davlat dindan ajratilganligiga asoslangan model, neytralitet modeli."
+                ],
+                correct: 0
+            },
+            {
+                q: "Kooperatsion – neytralitet modeliga kiruvchi davlatlar…",
+                options: [
+                    "Germaniya, Ispaniya, Italiya, Belgiya, Lyuksemburg, Avstriya.",
+                    "AQSH, Fransa, Niderlandiya, Turkiya, MDH davlatlari.",
+                    "Daniya, Angliya, Gretsiya, SHvetsiya, Finlyandiya, Norvegiyada (ya’ ni Evropa ittifoqini.",
+                    "Saudiya Arabistoni, Bruney qirolligi, Qatar, Eron islom respublikasi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Separatsion, ya’ ni davlat dindan ajratilganligiga asoslangan modeliga kiruvchi davlatlar…",
+                options: [
+                    "AQSH, Fransiya, Niderlandiya, Turkiya, MDH davlatlari, jumladan O‘ zbekiston Respublikasi.",
+                    "Daniya, Angliya, Gretsiya, SHvetsiya, Finlyandiya, Norvegiyada (ya’ ni Evropa ittifoqini.",
+                    "Saudiya Arabistoni, Bruney qirolligi, Qatar, Eron islom respublikasi",
+                    "AQSH, Fransa, Niderlandiya, Turkiya, MDH davlatlari."
+                ],
+                correct: 0
+            },
+            {
+                q: "Davlat-diniy tashkilot modeli kiruvchi davlatlar…",
+                options: [
+                    "Daniya, Angliya, Gretsiya, SHvetsiya, Finlyandiya, Norvegiyada (ya’ ni Evropa ittifoqining deyarli uchdan bir qismida), Saudiya Arabistoni, Bruney qirolligi, Qatar, Eron islom respublikasi.",
+                    "AQSH, Fransa, Niderlandiya, Turkiya, MDH davlatlari, jumladan O‘ zbekiston Respublikasi kabi davlatlar.",
+                    "Saudiya Arabistoni, Bruney qirolligi, Qatar, Eron islom respublikasi.",
+                    "Germaniya, Ispaniya, Italiya, Belgiya, Lyuksemburg, Avstriya kabi mamlakatlar."
+                ],
+                correct: 0
+            },
+            {
+                q: "Makka va Madina shaharlariga qaysi dinga e’ tiqod qiluvchilarga kirishga ruxsat beriladi?",
+                options: [
+                    "islomdan boshqa dinga e’ tiqod qiluvchi shaxsning kirishi taqiqlanadi.",
+                    "Faqat xristian diniga e’ tiqod qiluvchi shaxsning kirishi taqiqlanadi.",
+                    "Barcha,yani boshqa dinlarga e’ tiqod qiluvchi shaxslarga kirishga ruxsat beriladi.",
+                    "Xech qanday dinga e’ tiqod qilmaydigan shaxslarning kirishi taqiqlanadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "XIX asr davomida Fransiyada davlat-din munosabatlari hamkorlikdan butunlay uzilishga qadar o‘ zgarib, 1905 yildan cherkov davlatdan rasmiy ravishda ajratiladi. SHunga bog‘ liq ravishda 1905 yili Fransiyada qabul qilingan qonun quyidagilarni tan oladi:",
+                options: [
+                    "Vijdon va e’ tiqod erkinligi;2.Davlat tomonidan diniy tashkilotlar va ularni moliyaviy jihatdan qo‘ llab-quvvatlanishining taqiqlanishi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
+                    "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan xech qanday dinga e’ tiqod qilmaslikning taqiqlanishi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
+                    "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan turli diniy tashkilotlarga a’ zo bo’ lishning;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
+                    "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan diniy tashkilotlar moliyaviy jihatdan qo‘ llab-quvvatlanishi rag’ batlantiriladi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish."
+                ],
+                correct: 0
+            },
+            {
+                q: "«Vijdon» so’ zi qanday ma’ noni anglatadi?.",
+                options: [
+                    "«Vijdon» arab tilidan olingan bo’ lib- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» fors tilidan olingan bo’ lib- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» lotin tilidan olingan bo’ lib- sabr, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» yunon tilidan olingan bo’ lib- his-hayajon, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Konstitutsiyamizdagi norma asosida vijdon erkinligi uch jihatni anglatadigan huquqiy kategoriya sifatida namoyon bo‘ ladi ular quyidagilar...",
+                options: [
+                    "Muayyan shaxs Xudoga ishonishi, xohlagan diniga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonmasligi, ularga nisbatan betaraf bo‘ lishi mumkin. - Dahriy, ya’ ni hech bir dinga e’ tiqod qilmaygina qolmasdan, balki ularni inkor etishi mumkin.",
+                    "Aloxida shaxs Xudoga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonishi, ularga nisbatan befarq bo‘ lmasligi mumkin. - Dahriy, ya’ ni hech bir dinga e’ tiqod qilmaygina qolmasdan, balki ularni inkor etishi mumkin.",
+                    "Aloxida shaxs Xudoga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonishi, ularga nisbatan befarq bo‘ lmasligi mumkin. - Har qanday dinni inkor etishi mumkin.",
+                    "Muayyan shaxs xar qanday mabudlarga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonishi, ularga nisbatan befarq bo‘ lmasligi mumkin. - Xar qanday dinni inkor etishi mumkin."
+                ],
+                correct: 0
+            },
+            {
+                q: "Vijdon erkinligi — bu:",
+                options: [
+                    "fuqarolarning xohlagan dinga e’ tiqod qilish yoki hech qaysi dinga e’ tiqod qilmaslik bo‘ yicha kafolatlangan konstitutsiyaviy huquqidir.",
+                    "Muayyan shaxs xar qanday mabudlarga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi bo‘ yicha kafolatlangan konstitutsiyaviy huquqidir.",
+                    "Aloxida shaxs Xudoga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi mumkinligi qilishi bo‘ yicha kafolatlangan konstitutsiyaviy huquqidir.",
+                    "Dahriy, ya’ ni hech bir dinga e’ tiqod qilmaygina qolmasdan, balki ularni inkor etishi mumkinligi bo‘ yicha kafolatlangan konstitutsiyaviy huquqidir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Fuqarolik va siyosiy huquqlar to‘ g‘ risidagi xalqaro Paktning 19-moddasida fuqarolarning qanday erkinliklariga izox berilgan?.",
+                options: [
+                    "vijdon erkinligiga.",
+                    "siyosiy erkinligiga.",
+                    "diniy e’ tiqod erkinligiga.",
+                    "iqyisodiy erkinligiga."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslik fanining o‘ rganish ob’ ekti sifatida qaysi elementlar asosiy ahamiyatga ega?",
+                options: [
+                    "Dinshunoslik diniy matnlarni, an’ analarni, rasm-rusumlarni va ularning jamiyatdagi rolini tahlil qiladi.",
+                    "Dinshunoslik faqat diniy ibodatlarni va diniy tashkilotlarni o‘ rganadi, jamiyatdagi boshqa diniy faoliyatlarni esa inobatga olmaydi.",
+                    "Dinshunoslik diniy afsonalar va hikoyalarni tahlil qilish bilan cheklanadi, diniy rituallarni esa e’ tibordan chetlatadi.",
+                    "Dinshunoslik faqat diniy madaniyatning yozma shakllarini o‘ rganadi, og‘ zaki an’ analarga esa e’ tibor bermaydi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslik fanining asosiy metodologik yondashuvlari nimalardan iborat?",
+                options: [
+                    "Dinshunoslik diniy matnlarni tarixiy, madaniy va ijtimoiy kontekstlarda tahlil qilishga asoslanadi.",
+                    "Dinshunoslik faqat diniy ritual va ibodatlar tizimini o‘ rganadi, ularning tarixi va ma’ nosi esa e’ tibordan chetda qoladi.",
+                    "Dinshunoslik faqat diniy tarixni tahlil qiladi, diniy amaliyotlar va ijtimoiy hayot esa metodologik jihatdan ahamiyatsiz hisoblanadi.",
+                    "Dinshunoslikda faqat diniy madaniyatlar o‘ rtasidagi tafovutlar tahlil qilinadi, umumiy dinamiklar esa inobatga olinmaydi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslikda diniy matnlarni tahlil qilishda qanday jihatlar asosiy e’ tiborga olinadi?",
+                options: [
+                    "Diniy matnlarni semantik, pragmatik va struktural jihatdan tahlil qilish asosiy maqsad hisoblanadi.",
+                    "Diniy matnlarning faqat sintaktik tuzilishini o‘ rganish dinshunoslikda birinchi darajali ahamiyatga ega.",
+                    "Diniy matnlarning fonetik va grammatik jihatlari tahlil qilinadi, semantik aspektlar esa e’ tiborga olinmaydi.",
+                    "Diniy matnlar faqat ijtimoiy jihatdan tahlil qilinadi, ularning diniy mazmuni esa ahamiyatsiz hisoblanadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekiston Respublikasining 2021 yil 5-iyul’ O’ PQ-699 son «Vijdon erkinligi va diniy tashkilotlar tugrisida»gi yangi tahrirdagi qonun............. moddadan iborat?",
+                options: [
+                    "6-bob 35-modda",
+                    "6-bob 23-modda.",
+                    "6-bob 38-modda.",
+                    "5-bob 31-modda."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslikda diniy matnlar va til o‘ rtasidagi munosabat qanday tushuniladi?",
+                options: [
+                    "Diniy matnlar til orqali shakllanadi va ular tilning semantik va pragmatik xususiyatlari orqali tahlil qilinadi.",
+                    "Diniy matnlar faqat ma’ lum bir ijtimoiy guruhlar orasida tushuniladi, til esa ularning umumiy ahamiyatiga ta’ sir qilmaydi.",
+                    "Diniy matnlarning tili faqat og‘ zaki nutqda ifodalanadi, yozma shakllari esa ahamiyatsizdir.",
+                    "Diniy matnlarning tili faqat grammatik jihatdan tahlil qilinadi, ularning ma’ nosi esa e’ tibordan chetda qoladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslikda dinlararo munosabatlar qanday o‘ rganiladi?",
+                options: [
+                    "Dinshunoslik dinlarning o‘ zaro ta’ siri, ulardagi o‘ xshashliklar va farqlarni tahlil qilish orqali dinlararo munosabatlarni o‘ rganadi.",
+                    "Dinshunoslik faqat bir dinning tarixi va rivojlanishini o‘ rganadi, dinlararo munosabatlar esa ahamiyatsiz hisoblanadi.",
+                    "Dinshunoslikda faqat diniy matnlarning tahlili muhim, dinlararo munosabatlar esa tilshunoslikka oid masala sifatida qaraladi.",
+                    "Dinshunoslikda dinlararo munosabatlar faqat ijtimoiy jihatdan o‘ rganiladi, diniy g‘ oyalar va ta’ limotlar esa tahlil qilinmaydi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslikda “ teologiya” va “ dinshunoslik” o‘ rtasidagi farq qanday tushuniladi?",
+                options: [
+                    "Teologiya diniy ishonchlarni va ularning asoslarini o‘ rganadi, dinshunoslik esa dinlarning ijtimoiy va madaniy kontekstlarini tahlil qiladi.",
+                    "Teologiya faqat diniy matnlarni o‘ rganadi, dinshunoslik esa faqat diniy ibodatlarni va rasm-rusumlarni tahlil qiladi.",
+                    "Teologiya va dinshunoslik bir xil fanlar bo‘ lib, ularning o‘ rtasida hech qanday farq yo‘ qdir.",
+                    "Teologiya faqat diniy falsafani o‘ rganadi, dinshunoslik esa dinlarning tarixiy rivojlanishini tahlil qiladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistonning yeni asosiy qomusi – Konstitutsiyada ta’ kidlanishicha «Hamma uchun vijdon erkinligi kafolatlanadi. Har bir inson xohlagan dinga e’ tiqod qilish yoki hech qaysi dinga e’ tiqod qilmaslik huquqiga ega. Diniy qarashlarni majburan singdirishga yo‘ l qo‘ yilmaydi» qaysi moddasida mustahkamlangan. ?",
+                options: [
+                    "35-modda.",
+                    "31-modda",
+                    "55-modda",
+                    "23-modda"
+                ],
+                correct: 0
+            },
+            {
+                q: "Islomda “ Tavhid” tushunchasi nima?",
+                options: [
+                    "Tavhid – bu Allohning yagona ekanligini, uning hech qanday sherigi yo‘ qligini tasdiqlovchi e’ tiqoddir.",
+                    "Tavhid – bu Islomda eng muhim diniy bayramdir.",
+                    "Tavhid – bu Islomda faqat ibodatni qabul qilishni anglatadi.",
+                    "Tavhid – bu Islomda ramazon oyini nishonlashda bajariladigan amaldir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlikda “ Qat’ iy Tan olish” (Confession) amali nima?",
+                options: [
+                    "Qat’ iy Tan olish – bu gunohlarni poklanish uchun ishonchli ruhoniyga aytib berish va kechirim so‘ rash jarayonidir.",
+                    "Qat’ iy Tan olish – bu faqat ruhoniylarning muqaddas matnlarni o‘ qishi bilan bog‘ liq amaldir.",
+                    "Qat’ iy Tan olish – bu Xristianlikda yig‘ ilishlar va diniy marosimlarda qatnashishdir.",
+                    "Qat’ iy Tan olish – bu o‘ zaro do‘ stlikni mustahkamlash amali sifatida qaraladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizmda “ Nirvana” tushunchasi qanday tushuniladi?",
+                options: [
+                    "Nirvana – bu barcha dardlar va iztiroblardan xalos bo‘ lish, dunyoviy orzu havaslardan voz kechish va ichki tinchlikka erishish holatidir.",
+                    "Nirvana – bu Buddizmda o‘ limdan keyingi hayotning davom etishi tushunchasidir.",
+                    "Nirvana – bu faqat ruhoniylarning erishadigan oliy holatidir.",
+                    "Nirvana – bu Buddizmda jismoniy kuchni oshirishga qaratilgan"
+                ],
+                correct: 0
+            },
+            {
+                q: "Islomda “ Sadaqa” nima?",
+                options: [
+                    "Sadaqa – bu mol-mulkdan eng yaxshi qismini kambagal va muhtojlarga berish, bu orqali Allohga yaqinlashishdir.",
+                    "Sadaqa – bu faqat yillik to‘ lovdir.",
+                    "Sadaqa – bu diniy matnlarni o‘ rganish jarayonidir.",
+                    "Sadaqa – bu Xristianlikda ruhoniylarga ulush berishdir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlikda “ Qiyomat kuni” tushunchasi qanday qaraladi?",
+                options: [
+                    "Xristianlikda Qiyomat kuni – bu odamlarning barcha amallari va e’ tiqodlari uchun javob beradigan oxirgi kun hisoblanadi, bu kuni Isoga imon keltirganlar jannatga, imonsizlar esa jahannamga tushadi.",
+                    "Qiyomat kuni Xristianlikda faqat ibodatlarning yakuniy hisob-kitobidir.",
+                    "Xristianlikda Qiyomat kuni faqat Yangi Ahdning barcha bo‘ limlarining yig‘ ilishi sifatida tushuniladi.",
+                    "Xristianlikda Qiyomat kuni faqat bir necha avlodlar keyin sodir bo‘ ladigan tarixiy voqea sifatida qaraladi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Buddizmda “ Taraqqiyot” tushunchasi qanday tushuniladi?",
+                options: [
+                    "Taraqqiyot – bu Buddizmda ruhiy o‘ sish, ongning poklanishi va Nirvanaga erishish yo‘ lida amalga oshiriladigan ishlardir.",
+                    "Taraqqiyot – bu faqat madaniy va ilmiy sohalarda yuksalishdir, diniy o‘ sishga esa unchalik ahamiyat berilmaydi.",
+                    "Taraqqiyot – bu faqat guruhlarni tashkil etish va odamlarning o‘ zaro siyosiy manfaatlarini himoya qilishni anglatadi.",
+                    "Taraqqiyot – bu Buddizmda o‘ zini dunyoqarash orqali ulug‘ lash, lekin ma’ naviy poklanishdan voz kechishdir."
+                ],
+                correct: 0
+            },
+            {
+                q: "Islomda “ Zakot” nima?",
+                options: [
+                    "Zakat – bu musulmonlarning mol-mulklarining ma’ lum bir qismini kambag‘ allarga, beva-bechoralarga va muhtojlarga berishdir.",
+                    "Zakat – bu faqat yillik to‘ lovlar bo‘ lib, muqaddas joylarga safarga chiqishni anglatadi.",
+                    "Zakat – bu Islomda o‘ zini boshqa dinlarga qaratish va boshqa madaniyatlarni hurmat qilishni anglatadi.",
+                    "Zakat – bu faqat moliyaviy yordam ko‘ rsatishdan tashqari, ularning ichki ruhiy poklanishini anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlikda “ Isoning qayta tirilishi” nimani anglatadi?",
+                options: [
+                    "Isoning qayta tirilishi – bu Xristianlikda Iso Masihning o‘ limidan so‘ ng tirilib, o‘ z e’ tiqodchilariga haqiqiy hayot va najotni taqdim etganini anglatadi.",
+                    "Isoning qayta tirilishi – bu Xristianlikda faqat Iso Masihning samoviy jannatga ko‘ tarilishi va oradan o’ tgan vaqtni tasavvur qilishni anglatadi.",
+                    "Isoning qayta tirilishi – bu Xristianlikda dunyo hokimiyati va iqtisodiy tizimini izlashni anglatadi.",
+                    "Isoning qayta tirilishi – bu Xristianlikda faqat Iso Masihning dushmanlarini mag‘ lub etganini anglatadi."
+                ],
+                correct: 0
+            },
+            {
+                q: "Milliy dinlar ichida qaysi dinga e’ tiqod qiluvchilar ko‘ pchilikni tashkil etadi?",
+                options: [
+                    "Hinduizm",
+                    "Yahudiylik",
+                    "Konfutsiylik",
+                    "Sintoizm"
+                ],
+                correct: 0
+            },
+            {
+                q: "O‘ zbekistonda hozirgi kunda nechta diniy konfessiyalar faoliyat ko‘ rsatmoqda?",
+                options: [
+                    "16 ta",
+                    "17",
+                    "18",
+                    "11"
+                ],
+                correct: 0
+            },
+            {
+                q: "Terrorchilik harakatlarining asosiy maqsadi va motivlari nimalardan iborat?",
+                options: [
+                    "Ijtimoiy, siyosiy yoki diniy maqsadlar asosida o’ zgarishlar kiritishga erishish",
+                    "Yuridik tizimni o’ zgartirish va uni yangi tamoyillar asosida qurish",
+                    "Faqat moliyaviy foyda olish va resurslarni qo’ lga kiritish",
+                    "Faqat fuqarolik urushlari orqali muammolarni hal qilish"
+                ],
+                correct: 0
+            },
+            {
+                q: "Global terrorizmning hozirgi kunda dunyo siyosatiga ta’ siri qanday namoyon bo’ lmoqda?",
+                options: [
+                    "Davlatlar o’ rtasidagi ittifoqlarni kuchaytirish va transmilliy xavfsizlikni ta’ minlash",
+                    "Xalqaro tashkilotlar, masalan, BMTning ahamiyatini kamaytirish va mustaqil terroristik guruhlar paydo bo’ lishi",
+                    "Terroristik xurujlar butun dunyo iqtisodiyotiga darhol salbiy ta’ sir ko’ rsatadi",
+                    "Terrorizm faqatgina rivojlanayotgan mamlakatlarda bo’ lib o’ tadi, rivojlangan mamlakatlar undan ta’ sirlanmaydi"
+                ],
+                correct: 0
+            },
+            {
+                q: "Terroristik guruhlarning moliyaviy manbalari qaysi elementlardan iborat bo’ lishi mumkin?.",
+                options: [
+                    "Qaroqchilik, narkotik savdosi, o’ g’ irlangan mulk va ko’ char faoliyatlar",
+                    "Davlatlardan oladigan legallashtirilgan yordamlardan foydalanish",
+                    "Faqat ijtimoiy yordam va qayd etilgan xayriya mablag’ lari",
+                    "Faqat o’ z ichki iqtisodiy resurslarini ishlatish"
+                ],
+                correct: 0
+            },
+            {
+                q: "Dinshunoslikda “ dinning sotsial funktsiyalari” ni tushuntiruvchi qaysi yondashuvlar eng ko’ p o’ rganilgan?",
+                options: [
+                    "Din ijtimoiy tizimning muhim qismini tashkil etadi va jamiyatning o’ zgarishlariga ta’ sir qiladi",
+                    "Din faqat insonning ruhiy ehtiyojlarini qondirishga xizmat qiladi, shuning uchun jamiyatda alohida rol o’ ynamaydi",
+                    "Din faqat odamlarning hayotdagi maqsadlarini aniqlash uchun zarur",
+                    "Din, faqat shaxsiy tushunchalar to’ plami sifatida qaraladi va jamiyatga ta’ siiri yo’ q"
+                ],
+                correct: 0
+            },
+            {
+                q: "O’ rta asrlar Islom olamida diniy ijtimoiy tizim va ilm-fanning birlashuvi qanday shakllandi?",
+                options: [
+                    "Islom dini ilm-fan, falsafa va ijtimoiy hayotning barcha sohalarini o’ z ichiga olgan yagona tizimni yaratdi",
+                    "Ilm-fan va din bir-biridan ajratilgan, faqat diniy muammolar bilan shug’ ullanishgan",
+                    "Faqat diniy e’ tiqod va e’ tiqodlarni targ’ ib qilishga e’ tibor qaratilgan, ilm-fan esa cheklangan",
+                    "Ilm-fan va din o’ rtasidagi munosabatlar beqaror bo’ lib, ikkalasi ham bir-birini to’ ldirmagan"
+                ],
+                correct: 0
+            },
+            {
+                q: "Xristianlik va Islom dinlaridagi “ taklif” (wahy) tushunchasining o’ xshashliklari va farqlari qanday?",
+                options: [
+                    "Ikkala din ham taklifni Tanri tomonidan insoniyatga yuborilgan ilohiy yo’ l-yo’ riq deb biladi, ammo Xristianlikda bu tushuncha Iso Masihning ta’ limotiga bog’ liq, Islomda esa Muhammadga bergan vahiylar orqali ifodalanadi",
+                    "Xristianlikda taklif faqat Iso Masihga xos bo’ lib, Islomda esa taklif umuman mavjud emas",
+                    "Taklif faqat Islomda mavjud va unda faqat Qur’ on orqali voqea bo’ ladi",
+                    "Ikkala din ham taklifni faqat insonning ijtimoiy ehtiyojlarini qondirish uchun yaratgan"
+                ],
+                correct: 0
+            },
+            {
+                q: "Hindizmda “ Atman” va “ Brahman” tushunchalari qanday munosabatda?",
+                options: [
+                    "“ Atman” insonning ruhiy mohiyati bo’ lib, “ Brahman” esa butun universumning ilohiy ruhidir; ular o’ rtasida yakkalik bor",
+                    "“ Atman” faqat jismoniy dunyo bilan bog’ liq, “ Brahman” esa faqat diniy tushunchadir",
+                    "“ Atman” va “ Brahman” o’ rtasida hech qanday bog’ liqlik yo’ q, chunki biri insonga, ikkinchisi esa tabiatga tegishli",
+                    "“ Atman” bu tananing o’ ziga xos bo’ lgan ichki qismi, “ Brahman” esa boshqa barcha ruhlarni o’ z ichiga olgan barcha mavjudotdir"
+                ],
+                correct: 0
+            },
+            {
+                q: "Tasavvufda “ maqamat” (maqomlar) tushunchasi nimani anglatadi?",
+                options: [
+                    "Tasavvufning maqsadi – insonning ruhiy va axloqiy taraqqiyotida qadamlar bo’ lib, bu qadamlar ma’ naviy yuksalishni ta’ minlaydi",
+                    "Maqamat – bu faqat ruhan yuksalganlar uchun belgilangan darajalar va ular faqat oliy ruhiy holatlar bilan bog’ liq",
+                    "Maqamat tasavvufda faqat jismoniy holatlar bo’ lib, ruhning qanday o’ zgarishini anglatmaydi",
+                    "Maqamat, faqat biror diniy nazariyani qabul qilgan shaxslar uchun mavjud bo’ lib, ular hayotdagi oddiy davrlarni anglatadi"
+                ],
+                correct: 0
+            },
+            {
+                q: "” Fano” va “ Baqo” tasavvufda qanday o’ rin tutadi?",
+                options: [
+                    "“ Fano” insonning o’ z egoini yo’ qotishi, “ Baqo” esa Alloh bilan birlashish va uning ilohiy yuksalishiga erishishdir",
+                    "“ Fano” bu faqat tasavvuf amallarida ishlatiladigan so’ z bo’ lib, hech qanday ruhiy ma’ nosi yo’ q",
+                    "“ Fano” — insonning o’ zligini yangilash, “ Baqo” esa faqat jismoniy o’ zgarishlarni anglatadi",
+                    "“ Fano” va “ Baqo” tushunchalari faqat faqat ilmiy fikrlarni ifodalash uchun qo’ llaniladi, ruhiy holatlar bilan bog’ liq emas."
+                ],
+                correct: 0
+            },
+            {
+                q: "Tasavvufda “ ishq” (muhabbat) tushunchasining o’ rni qanday?",
+                options: [
+                    "Ishq, tasavvufning asosiy tushunchalaridan biri bo’ lib, Allohga muhabbat orqali inson o’ zining haqiqiy maqsadiga erishadi",
+                    "Ishq faqat dunyoviy muhabbatni anglatadi va tasavvuf bilan hech qanday aloqasi yo’ q",
+                    "Ishq faqat o’ zini yo’ qotgan insonlar uchun mavjud, lekin tasavvufda bu tushuncha cheklangan",
+                    "Ishq bu faqat ruhan o’ zini yuqoriga ko’ tarish uchun ishlatiladigan vositadir"
+                ],
+                correct: 0
+            },
+            {
+                q: "Tasavvufda “ zikr” ning o’ rni qanday amalga oshiriladi?",
+                options: [
+                    "Zikir – bu Allohni doimiy eslash va uning ismlarini aytish orqali, insonning qalbi va ruhining poklanishidir",
+                    "Zikir faqat tashqi amallar bo’ lib, u faqat namozdan keyin bajariladi",
+                    "Zikir faqat olamning harakatini tushunish uchun ishlatiladi, uni ruhiy maqsadlarda qo’ llashning iloji yo’ q",
+                    "Zikir tasavvufda asosan so’ z orqali amalga oshirilmaydi, balki jismoniy harakatlarga qaratilgan"
+                ],
+                correct: 0
+            },
+            {
+                q: "“ Shayx” va “ murid” tushunchalari tasavvufda qanday aloqada?",
+                options: [
+                    "Shayx – tasavvufda rahbar, murid esa uning ma’ naviy yo’ lini tutgan shaxsdir",
+                    "Shayx va murid o’ rtasida hech qanday ierarxiya mavjud emas, ikkalasi ham teng ma’ naviy darajaga ega",
+                    "Shayx faqat ilmiy faoliyat bilan shug’ ullanadi, murid esa faqat tasavvufiy nazariyalarni o’ rganadi",
+                    "Murid faqat boshlang’ ich darajadagi tasavvuf amallari bilan shugullanadi"
+                ],
+                correct: 0
+            },
+            {
+                q: "O’ zbekistonda diniy tashkilotlarning roli qanday o’ zgarishlarni boshdan kechirdi, ayniqsa mustaqillikdan keyingi davrda…?",
+                options: [
+                    "O’ zbekiston mustaqillikdan keyin diniy tashkilotlar va konfessiyalar faoliyatida erkinlik darajasi oshdi, diniy tashkilotlarning ijtimoiy va madaniy roli kengaydi",
+                    "Diniy tashkilotlar faqatgacha jamiyatdagi ijtimoiy xizmatlarni ko’ rsatishga yo’ naltirilgan va davlatdan mustaqil ravishda faoliyat ko’ rsatadi",
+                    "Mustaqillikdan keyin diniy tashkilotlar davlat tomonidan nazorat qilinib, faqat diniy marosimlar bilan cheklanadi",
+                    "Mustaqillikdan keyin diniy tashkilotlar faqat milliy diniy an’ analarni targ’ ib qilish bilan shug’ ullanishdi, boshqa dinlar faoliyatiga cheklov qo’ yildi"
+                ],
+                correct: 0
+            },
+            {
+                q: "O’ zbekistonda 2019 yilda qabul qilingan “ Diniy bag’ rikenglikni ta’ minlash to’ g’ risida” gi qonun qanday o’ zgarishlarga olib keldi?",
+                options: [
+                    "Qonun barcha diniy tashkilotlar uchun teng huquqlarni ta’ minlab, diniy bag’ rikenglikni mustahkamlashga xizmat qildi va turli dinlar o’ rtasida hurmatni oshirdi",
+                    "Qonun faqat musulmon dini tashkilotlari faoliyatini yanada kuchaytirishga qaratildi, boshqa konfessiyalar uchun cheklovlar kiritildi",
+                    "Qonunda faqat xristian va yahudiy diniy tashkilotlariga alohida imtiyozlar berildi",
+                    "Qonun faqat davlat organlari tomonidan diniy tashkilotlar ustidan nazoratni kuchaytirishga qaratilgan"
+                ],
+                correct: 0
+            },
+            {
+                q: "O’ zbekistonda diniy tashkilotlar faoliyatining erkinlashuvi qanday asosiy qadamlar bilan bog’ liq?",
+                options: [
+                    "1991-yilda mustaqillik e’ lon qilinishidan so’ ng diniy tashkilotlar va konfessiyalar faoliyatini tartibga solish uchun yangi qonunlar qabul qilindi",
+                    "Diniy tashkilotlarning davlat bilan aloqalari to’ liq uzildi, faqat diniy faoliyat uchun erkinlik berildi",
+                    "O’ zbekiston mustaqillikdan keyin diniy tashkilotlar faqat ijtimoiy xizmatlarni ko’ rsatishga yo’ naltirildi va siyosiy ishtiroklar cheklangan",
+                    "2005-yilda diniy tashkilotlar faqat xorijiy tashkilotlar bilan ishlash huquqiga ega bo’ ldi"
+                ],
+                correct: 0
+            },
+            {
+                q: "O’ zbekistonda diniy bag’ rikenglikni rivojlantirishga qaratilgan asosiy tashabbuslar nimalardan iborat?",
+                options: [
+                    "Diniy tashkilotlar va konfessiyalar o’ rtaside diniy bag’ rikenglikni kuchaytirish, turli dinlarga qarshi kamsituvchi amallarni kamaytirish",
+                    "Faqat musulmonlar va xristianlar o’ rtasidagi o’ zaro hurmatni ta’ minlashga qaratilgan tashabbuslar",
+                    "Diniy bag’ rikenglikni faqat xorijiy mamlakatlarda targ’ ib qilish va O’ zbekistonda bunday tashabbuslarni amalga oshirmaslik",
+                    "Faqat musulmon diniy tashkilotlari uchun diniy bag’ rikenglikni rivojlantirishga qaratilgan tashabbuslar"
+                ],
+                correct: 0
+            }
+        ];
+
+        // State variables
+        let quizQuestions = [];
+        let currentIdx = 0;
+        let selectedMode = 'practice'; // 'practice' or 'exam'
+        let userAnswers = {}; // { index: selectedOptionIndex }
+        let bookmarks = {}; // { index: true/false }
+        let examTimer = null;
+        let timeRemaining = 0; // in seconds
+        let isQuizSubmitted = false;
+
+        // Shuffle helper
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize App
+        window.onload = function() {
+            // Safe selector logic
+            const totalCountEl = document.getElementById('totalQuestionsCount');
+            if (totalCountEl) {
+                totalCountEl.textContent = rawDatabase.length + " ta";
+            }
+            initTheme();
+        };
+
+        // Theme management
+        function initTheme() {
+            const themeToggle = document.getElementById('themeToggle');
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    if (document.documentElement.classList.contains('dark')) {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.theme = 'light';
+                    } else {
+                        document.documentElement.classList.add('dark');
+                        localStorage.theme = 'dark';
+                    }
+                });
+            }
+
+            const helpBtn = document.getElementById('helpBtn');
+            if (helpBtn) {
+                helpBtn.addEventListener('click', () => {
+                    document.getElementById('helpModal').classList.remove('hidden');
+                });
+            }
+        }
+
+        function closeHelp() {
+            document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        // Mode selections
+        function selectMode(mode) {
+            selectedMode = mode;
+            const pCard = document.getElementById('modePractice');
+            const eCard = document.getElementById('modeExam');
+            const pBadge = document.getElementById('badgePractice');
+            const eBadge = document.getElementById('badgeExam');
+
+            if (mode === 'practice') {
+                if (pCard) pCard.className = "cursor-pointer border-2 border-brand-500 bg-brand-50/20 dark:bg-brand-950/10 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500";
+                if (eCard) eCard.className = "cursor-pointer border-2 border-slate-200 dark:border-slate-700 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500";
+                if (pBadge) pBadge.classList.remove('hidden');
+                if (pBadge) pBadge.textContent = "Tanlangan";
+                if (eBadge) eBadge.classList.add('hidden');
+            } else {
+                if (eCard) eCard.className = "cursor-pointer border-2 border-brand-500 bg-brand-50/20 dark:bg-brand-950/10 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500";
+                if (pCard) pCard.className = "cursor-pointer border-2 border-slate-200 dark:border-slate-700 p-4 rounded-xl flex flex-col justify-between transition hover:border-brand-500";
+                if (eBadge) eBadge.classList.remove('hidden');
+                if (eBadge) eBadge.textContent = "Tanlangan";
+                if (pBadge) pBadge.classList.add('hidden');
+            }
+        }
+
+        // Start Quiz Engine
+        function startQuiz() {
+            const blockVal = document.getElementById('blockSelector').value;
+            const orderVal = document.getElementById('orderSelector').value;
+
+            // Clone rawDatabase to keep original data safe
+            let selectedPool = JSON.parse(JSON.stringify(rawDatabase));
+
+            // Splitting logic strictly bound to database sizes
+            if (blockVal === 'b1') {
+                selectedPool = selectedPool.slice(0, 25);
+            } else if (blockVal === 'b2') {
+                selectedPool = selectedPool.slice(25, 50);
+            } else if (blockVal === 'b3') {
+                selectedPool = selectedPool.slice(50, 75);
+            } else if (blockVal === 'b4') {
+                selectedPool = selectedPool.slice(75);
+            }
+
+            // Fallback to avoid empty tests
+            if (selectedPool.length === 0) {
+                selectedPool = JSON.parse(JSON.stringify(rawDatabase));
+            }
+
+            // Shuffle option arrays while keeping track of true correct answers
+            selectedPool.forEach((item) => {
+                const correctText = item.options[item.correct];
+                shuffleArray(item.options);
+                item.correct = item.options.indexOf(correctText);
+            });
+
+            // Shuffle questions if requested
+            if (orderVal === 'shuffle') {
+                shuffleArray(selectedPool);
+            }
+
+            quizQuestions = selectedPool;
+
+            // Reset States
+            currentIdx = 0;
+            userAnswers = {};
+            bookmarks = {};
+            isQuizSubmitted = false;
+            document.getElementById('navSearch').value = ''; // clear search
+
+            // Setup UI Mode
+            const modeLabel = document.getElementById('modeLabel');
+            const timerContainer = document.getElementById('timerContainer');
+            
+            if (selectedMode === 'practice') {
+                modeLabel.textContent = "Mashg'ulot";
+                modeLabel.className = "text-xs font-semibold px-2.5 py-1 rounded bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300";
+                timerContainer.classList.add('hidden');
+            } else {
+                modeLabel.textContent = "Imtihon";
+                modeLabel.className = "text-xs font-semibold px-2.5 py-1 rounded bg-rose-100 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300";
+                timerContainer.classList.remove('hidden');
+                
+                // 1 min per question
+                timeRemaining = quizQuestions.length * 60; 
+                startTimer();
+            }
+
+            // Show Screen
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+
+            buildNavigation();
+            showQuestion(0);
+        }
+
+        // Build Navigation Grid
+        function buildNavigation() {
+            const navGrid = document.getElementById('navGrid');
+            navGrid.innerHTML = '';
+            
+            quizQuestions.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `nav-btn-${idx}`;
+                btn.className = "relative w-10 h-10 rounded-lg text-xs font-semibold flex items-center justify-center border transition " + getNavBtnStyle(idx);
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    if (!isQuizSubmitted) showQuestion(idx);
+                };
+                navGrid.appendChild(btn);
+            });
+        }
+
+        // Search/Filter Navigation Grid Buttons
+        function filterNavGrid() {
+            const query = document.getElementById('navSearch').value.toLowerCase().trim();
+            quizQuestions.forEach((q, idx) => {
+                const btn = document.getElementById(`nav-btn-${idx}`);
+                if (!btn) return;
+
+                const matchQuestionText = q.q.toLowerCase().includes(query);
+                const matchOptions = q.options.some(opt => opt.toLowerCase().includes(query));
+
+                if (matchQuestionText || matchOptions || query === '') {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+        }
+
+        function getNavBtnStyle(idx) {
+            if (idx === currentIdx) {
+                return "bg-blue-500 text-white border-blue-600";
+            }
+            if (userAnswers[idx] !== undefined) {
+                return "bg-brand-500 text-white border-brand-600";
+            }
+            return "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700";
+        }
+
+        // Update Nav Grid styles
+        function updateNavigationStyles() {
+            quizQuestions.forEach((_, idx) => {
+                const btn = document.getElementById(`nav-btn-${idx}`);
+                if (btn) {
+                    btn.className = btn.className.replace(/bg-\S+/, "").replace(/text-\S+/, "").replace(/border-\S+/, "");
+                    btn.className += " " + getNavBtnStyle(idx);
+                    
+                    // Add star overlay if bookmarked
+                    if (bookmarks[idx]) {
+                        btn.innerHTML = `${idx + 1}<span class="absolute text-[8px] text-yellow-500 right-1 bottom-1"><i class="fa-solid fa-star"></i></span>`;
+                    } else {
+                        btn.innerHTML = idx + 1;
+                    }
+                }
+            });
+        }
+
+        // Display Question logic
+        function showQuestion(index) {
+            currentIdx = index;
+            const q = quizQuestions[index];
+            
+            // Header counters
+            document.getElementById('currentProgCount').textContent = `${index + 1} / ${quizQuestions.length}`;
+            const answeredCount = Object.keys(userAnswers).length;
+            const completedPercent = Math.round((answeredCount / quizQuestions.length) * 100);
+            document.getElementById('completedCount').textContent = `${completedPercent}%`;
+            document.getElementById('progressBar').style.width = `${completedPercent}%`;
+
+            // Category & Text
+            document.getElementById('questionCategory').textContent = `Savol №${index + 1}`;
+            document.getElementById('questionText').textContent = q.q;
+
+            // Bookmark Star state
+            const bookmarkIcon = document.getElementById('bookmarkIcon');
+            if (bookmarks[index]) {
+                bookmarkIcon.className = "fa-solid fa-star text-yellow-500 text-lg";
+            } else {
+                bookmarkIcon.className = "fa-regular fa-star text-slate-400 hover:text-yellow-500 text-lg";
+            }
+
+            // Options container building
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const explanationBox = document.getElementById('explanationBox');
+            explanationBox.classList.add('hidden');
+
+            q.options.forEach((optText, optIdx) => {
+                const button = document.createElement('button');
+                button.className = getOptionStyle(index, optIdx);
+                button.disabled = isQuizSubmitted || (selectedMode === 'practice' && userAnswers[index] !== undefined);
+                
+                button.onclick = () => selectOption(optIdx);
+
+                // Option index letter (A, B, C, D...)
+                const letter = String.fromCharCode(65 + optIdx);
+                
+                button.innerHTML = `
+                    <div class="flex items-center space-x-3 text-left w-full">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs transition border ${getOptionBadgeStyle(index, optIdx, letter)}">${letter}</span>
+                        <span class="text-sm font-medium pr-2 leading-relaxed">${optText}</span>
+                    </div>
+                `;
+                container.appendChild(button);
+            });
+
+            // If practice mode and already answered, show the explanation
+            if (selectedMode === 'practice' && userAnswers[index] !== undefined) {
+                showPracticeExplanation(index);
+            }
+
+            // Nav Buttons disabled/active check
+            document.getElementById('prevBtn').disabled = index === 0;
+            if (index === 0) {
+                document.getElementById('prevBtn').classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                document.getElementById('prevBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            const nextBtn = document.getElementById('nextBtn');
+            const finishBtn = document.getElementById('finishBtn');
+
+            if (index === quizQuestions.length - 1) {
+                nextBtn.classList.add('hidden');
+                finishBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                finishBtn.classList.add('hidden');
+            }
+
+            updateNavigationStyles();
+        }
+
+        // Style for Option Button
+        function getOptionStyle(qIdx, optIdx) {
+            const selected = userAnswers[qIdx];
+            const q = quizQuestions[qIdx];
+
+            let style = "w-full p-4 border rounded-xl flex items-center justify-between transition text-left ";
+
+            if (selected === undefined) {
+                return style + "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700/40 hover:border-slate-300 dark:hover:border-slate-600";
+            }
+
+            if (selectedMode === 'practice') {
+                if (optIdx === q.correct) {
+                    return style + "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500 dark:border-emerald-500 text-emerald-900 dark:text-emerald-300";
+                }
+                if (selected === optIdx) {
+                    return style + "bg-rose-50 dark:bg-rose-950/20 border-rose-500 dark:border-rose-500 text-rose-900 dark:text-rose-300";
+                }
+                return style + "bg-white dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 opacity-60";
+            } else {
+                if (selected === optIdx) {
+                    return style + "bg-blue-50 dark:bg-blue-950/20 border-blue-500 dark:border-blue-500 text-blue-900 dark:text-blue-300";
+                }
+                return style + "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700/40";
+            }
+        }
+
+        // Style for Option Badge (A, B, C...)
+        function getOptionBadgeStyle(qIdx, optIdx, letter) {
+            const selected = userAnswers[qIdx];
+            const q = quizQuestions[qIdx];
+
+            if (selected === undefined) {
+                return "bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400";
+            }
+
+            if (selectedMode === 'practice') {
+                if (optIdx === q.correct) {
+                    return "bg-emerald-500 border-emerald-600 text-white";
+                }
+                if (selected === optIdx) {
+                    return "bg-rose-500 border-rose-600 text-white";
+                }
+                return "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400";
+            } else {
+                if (selected === optIdx) {
+                    return "bg-blue-500 border-blue-600 text-white";
+                }
+                return "bg-slate-50 dark:bg-slate-700/50 border-slate-200 dark:border-slate-600 text-slate-400";
+            }
+        }
+
+        // Show explanation for Practice Mode
+        function showPracticeExplanation(qIdx) {
+            const q = quizQuestions[qIdx];
+            const explanationBox = document.getElementById('explanationBox');
+            const explanationText = document.getElementById('explanationText');
+            
+            if (explanationBox && explanationText) {
+                explanationBox.classList.remove('hidden');
+                explanationText.textContent = q.options[q.correct];
+            }
+        }
+
+        // Select an Option action
+        function selectOption(optIdx) {
+            userAnswers[currentIdx] = optIdx;
+            showQuestion(currentIdx);
+        }
+
+        // Bookmarking system
+        function bookmarkQuestion() {
+            bookmarks[currentIdx] = !bookmarks[currentIdx];
+            showQuestion(currentIdx);
+        }
+
+        // Nav actions
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                showQuestion(currentIdx - 1);
+            }
+        }
+
+        // Next Question action
+        function nextQuestion() {
+            if (currentIdx < quizQuestions.length - 1) {
+                showQuestion(currentIdx + 1);
+            }
+        }
+
+        // Timer engine (Only for Exam mode)
+        function startTimer() {
+            clearInterval(examTimer);
+            updateTimerDisplay();
+            
+            examTimer = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(examTimer);
+                    submitQuiz(true); // Auto submit on timeout
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const text = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timerContainer = document.getElementById('timerContainer');
+            
+            document.getElementById('timerText').textContent = text;
+            
+            if (timeRemaining < 60) {
+                if (timerContainer) timerContainer.className = "flex items-center space-x-1.5 text-rose-500 dark:text-rose-400 font-extrabold text-sm animate-bounce";
+            } else {
+                if (timerContainer) timerContainer.className = "flex items-center space-x-1.5 text-slate-600 dark:text-slate-300 font-bold text-sm";
+            }
+        }
+
+        // Finish Quiz action prompt
+        function finishQuizPrompt() {
+            const unansweredCount = quizQuestions.length - Object.keys(userAnswers).length;
+            const warningEl = document.getElementById('unansweredWarning');
+            
+            if (unansweredCount > 0) {
+                warningEl.textContent = `Siz hali ${unansweredCount} ta savolga javob bermadingiz. Testni baribir yakunlashni xohlaysizmi?`;
+                warningEl.className = "text-sm text-rose-500 font-medium mb-6";
+            } else {
+                warningEl.textContent = "Barcha savollarga javob berildi. Imtihonni topshirishingiz mumkin.";
+                warningEl.className = "text-sm text-slate-500 dark:text-slate-400 mb-6";
+            }
+            
+            document.getElementById('finishPromptModal').classList.remove('hidden');
+        }
+
+        function closeFinishPrompt() {
+            document.getElementById('finishPromptModal').classList.add('hidden');
+        }
+
+        // Submit Quiz Core
+        function submitQuiz(isTimeout = false) {
+            isQuizSubmitted = true;
+            clearInterval(examTimer);
+            closeFinishPrompt();
+
+            // Calculate Results
+            let correctCount = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            const percent = Math.round((correctCount / quizQuestions.length) * 100);
+            const wrongCount = quizQuestions.length - correctCount;
+
+            // Render Results Screen
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+
+            document.getElementById('resTotal').textContent = quizQuestions.length;
+            document.getElementById('resCorrect').textContent = correctCount;
+            document.getElementById('resWrong').textContent = wrongCount;
+            document.getElementById('resPercent').textContent = percent + "%";
+
+            // Feedback Message
+            const feedbackBox = document.getElementById('feedbackBox');
+            if (percent >= 86) {
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-emerald-50 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+                feedbackBox.innerHTML = `<strong>A'lo darajada! 🎉</strong> Siz ushbu fanni mukammal o'zlashtiribsiz. Yakuniy nazoratga to'liq tayyorsiz.`;
+            } else if (percent >= 71) {
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800";
+                feedbackBox.innerHTML = `<strong>Yaxshi natija! 👍</strong> Ba'zi bir mavzularda kichik kamchiliklar bor, lekin umumiy o'zlashtirish ko'rsatkichi juda yaxshi.`;
+            } else if (percent >= 56) {
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-yellow-50 dark:bg-yellow-950/10 text-yellow-800 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900/30";
+                feedbackBox.innerHTML = `<strong>Qoniqarli natija! ⚠️</strong> Yakuniy imtihonda o'tish ballini to'pladingiz. Qayta o'tishni tavsiya qilamiz.`;
+            } else {
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30";
+                feedbackBox.innerHTML = `<strong>Afsuski, yetarli emas! ❌</strong> O'zlashtirish balli past. Iltimos, xatolaringizni tahlil qilib, darslikni qayta o'qib chiqing.`;
+            }
+
+            // Generate Review List for failed questions
+            const reviewContainer = document.getElementById('reviewContainer');
+            reviewContainer.innerHTML = '';
+
+            let failedCount = 0;
+            quizQuestions.forEach((q, idx) => {
+                const userChoice = userAnswers[idx];
+                if (userChoice !== q.correct) {
+                    failedCount++;
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2 text-left";
+                    
+                    const userSelectedText = userChoice !== undefined ? q.options[userChoice] : "Belgilanmagan";
+                    const correctText = q.options[q.correct];
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-bold text-slate-400">SAVOL №${idx + 1}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded ${bookmarks[idx] ? 'bg-yellow-100 dark:bg-yellow-950/30 text-yellow-700' : 'hidden'}"><i class="fa-solid fa-star text-yellow-500 mr-1"></i>Belgilangan</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-relaxed">${q.q}</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 text-xs">
+                            <div class="p-2.5 bg-rose-50 dark:bg-rose-950/10 border-l-3 border-rose-500 text-rose-800 dark:text-rose-400 rounded-r-lg">
+                                <span class="font-bold block text-[10px] uppercase text-rose-600">Sizning tanlovingiz:</span>
+                                ${userSelectedText}
+                            </div>
+                            <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/10 border-l-3 border-emerald-500 text-emerald-800 dark:text-emerald-400 rounded-r-lg">
+                                <span class="font-bold block text-[10px] uppercase text-emerald-600">To'g'ri javob:</span>
+                                ${correctText}
+                            </div>
+                        </div>
+                    `;
+                    reviewContainer.appendChild(card);
+                }
+            });
+
+            if (failedCount === 0) {
+                reviewContainer.innerHTML = `<p class="text-center py-6 text-sm text-slate-500 dark:text-slate-400">Ajoyib! Siz hech qanday xatoga yo'l qo'ymadinigiz. Hamma javob to'g'ri!</p>`;
+            }
+        }
+
+        // Menu control
+        function backToMenu() {
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+
+</body>
+</html>
