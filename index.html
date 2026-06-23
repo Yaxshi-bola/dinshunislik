@@ -17,9 +17,9 @@
                         brand: {
                             50: '#f0fdf4',
                             100: '#dcfce7',
-                            500: '#16a34a',
-                            600: '#15803d',
-                            700: '#166534',
+                            500: '#10b981', /* Premium Emerald Theme */
+                            600: '#059669',
+                            700: '#047857',
                         }
                     }
                 }
@@ -45,6 +45,13 @@
         .dark .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #475569;
         }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -54,15 +61,20 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <div class="bg-brand-100 dark:bg-brand-900/30 p-2 rounded-xl text-brand-600 dark:text-brand-400">
-                    <i class="fa-solid fa-book-quran text-2xl"></i>
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
                 </div>
                 <div>
                     <h1 class="text-lg font-bold tracking-tight">Dinshunoslik</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Yakuniy nazorat imtihoniga tayyorgarlik</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Interaktiv Yakuniy Imtihon Platformasi</p>
                 </div>
             </div>
             
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-3">
+                <!-- Telegram Channel Link -->
+                <a href="https://t.me/yovvoyiroq" target="_blank" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/20 transition text-xs font-bold" title="Telegram kanalimiz">
+                    <i class="fa-brands fa-telegram text-lg"></i>
+                    <span class="hidden sm:inline">@yovvoyiroq</span>
+                </a>
                 <!-- Theme Toggle -->
                 <button id="themeToggle" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
                     <i class="fa-solid fa-moon dark:hidden text-lg"></i>
@@ -79,12 +91,67 @@
     <!-- Main Content Area -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col justify-center">
         
+        <!-- DASHBOARD TAB CONTROLLER -->
+        <div id="tabContainer" class="max-w-4xl mx-auto w-full mb-6 flex justify-center space-x-2 bg-slate-200/60 dark:bg-slate-800/80 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button onclick="switchTab('quiz')" id="tabQuizBtn" class="flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Test Topshirish</span>
+            </button>
+            <button onclick="switchTab('study')" id="tabStudyBtn" class="flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/50">
+                <i class="fa-solid fa-book-open"></i>
+                <span>O'rganish (Baza)</span>
+            </button>
+        </div>
+
+        <!-- STUDY SCREEN (LIBRARY OF QUESTIONS) -->
+        <div id="studyScreen" class="hidden max-w-4xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 animate-fade-in">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700/80 pb-6 mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center"><i class="fa-solid fa-book-open-reader mr-2.5 text-brand-500"></i>Dinshunoslik Konspekti (O'rganish)</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ushbu bo'limda barcha savollar va ularning tasdiqlangan to'g'ri javoblari ro'yxati keltirilgan.</p>
+                </div>
+                <!-- Telegram Button inside Study page -->
+                <a href="https://t.me/yovvoyiroq" target="_blank" class="w-full sm:w-auto px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-2 transition">
+                    <i class="fa-brands fa-telegram text-lg"></i>
+                    <span>Telegramga qo'shilish</span>
+                </a>
+            </div>
+
+            <!-- Search Field -->
+            <div class="relative mb-6">
+                <input type="text" id="studySearch" oninput="filterStudyList()" placeholder="Savollar, kalit so'zlar yoki javoblar bo'yicha qidirish..." class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+            </div>
+
+            <!-- Questions list container -->
+            <div id="studyListContainer" class="space-y-4 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
+                <!-- Dynamically injected -->
+            </div>
+        </div>
+
         <!-- START SCREEN -->
-        <div id="startScreen" class="max-w-2xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all">
+        <div id="startScreen" class="max-w-2xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all animate-fade-in">
+            <!-- Telegram Banner -->
+            <a href="https://t.me/yovvoyiroq" target="_blank" class="flex items-center justify-between p-4 bg-gradient-to-r from-sky-500 to-blue-600 text-white rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 p-2.5 rounded-lg">
+                        <i class="fa-brands fa-telegram text-2xl"></i>
+                    </div>
+                    <div class="text-left">
+                        <h4 class="font-bold text-sm">Bizning rasmiy Telegram kanalimiz</h4>
+                        <p class="text-[11px] text-sky-100">Boshqa barcha fanlardan HEMIS testlari: @yovvoyiroq</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1 text-xs font-bold bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30 transition">
+                    <span>A'zo bo'lish</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </div>
+            </a>
+
             <div class="text-center mb-6">
                 <span class="px-3 py-1 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 rounded-full text-xs font-semibold uppercase tracking-wider">HEMIS Oliy Ta'lim Platformasi</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">Dinshunoslik fanidan yakuniy imtihon testlari</h2>
-                <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Hujjatdagi barcha <span id="totalQuestionsCount" class="font-bold text-brand-600 dark:text-brand-400">...</span> ta rasmiy va tasdiqlangan savol-javoblar jamlangan interaktiv trenajyor.</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 text-slate-900 dark:text-white">Dinshunoslik yakuniy imtihon testlari</h2>
+                <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm">Bazada jami <span id="totalQuestionsCount" class="font-bold text-brand-600 dark:text-brand-400">...</span> ta rasmiy savol-javoblar mavjud.</p>
             </div>
 
             <!-- Block & Mode Settings -->
@@ -98,7 +165,7 @@
                     <!-- Block Selector -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Savollar qismi (Bloklar):</label>
-                        <select id="blockSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <select id="blockSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
                             <option value="all">Barcha savollar</option>
                             <option value="b1">1-blok (1 - 25 gacha savollar)</option>
                             <option value="b2">2-blok (26 - 50 gacha savollar)</option>
@@ -110,7 +177,7 @@
                     <!-- Order Selector -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase">Savollar tartibi:</label>
-                        <select id="orderSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <select id="orderSelector" class="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none transition">
                             <option value="shuffle">Tasodifiy aralashtirilgan</option>
                             <option value="sequential">Asl ketma-ketlikda (O'rganish uchun)</option>
                         </select>
@@ -161,9 +228,9 @@
         </div>
 
         <!-- TEST INTERFACE -->
-        <div id="quizScreen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto w-full transition-all">
+        <div id="quizScreen" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto w-full transition-all animate-fade-in">
             
-            <!-- Left Panel: Navigation & Timer (collapsible on mobile) -->
+            <!-- Left Panel: Navigation & Timer -->
             <div class="lg:col-span-1 flex flex-col space-y-4 order-2 lg:order-1">
                 <!-- Status/Timer Card -->
                 <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md border border-slate-100 dark:border-slate-700/50">
@@ -192,10 +259,17 @@
                     </div>
                 </div>
 
-                <!-- Fast Navigation Card with Search -->
+                <!-- Fast Navigation Card with Search & Filters -->
                 <div class="bg-white dark:bg-slate-800 rounded-xl p-4 shadow-md border border-slate-100 dark:border-slate-700/50 flex-grow flex flex-col min-h-[300px]">
                     <h3 class="font-bold text-xs text-slate-400 uppercase tracking-wider mb-2">Navigatsiya & Qidiruv</h3>
                     
+                    <!-- Navigation Tab Filters -->
+                    <div class="flex gap-1 mb-2.5">
+                        <button id="filter-all" onclick="setNavFilter('all')" class="flex-1 py-1.5 text-[10px] font-bold rounded-md bg-brand-600 text-white transition shadow">Barchasi</button>
+                        <button id="filter-unanswered" onclick="setNavFilter('unanswered')" class="flex-1 py-1.5 text-[10px] font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Yechilmagan</button>
+                        <button id="filter-starred" onclick="setNavFilter('starred')" class="flex-1 py-1.5 text-[10px] font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Yulduzchalilar"><i class="fa-solid fa-star text-yellow-500"></i></button>
+                    </div>
+
                     <!-- Search Input inside Sidebar -->
                     <div class="mb-3">
                         <div class="relative">
@@ -224,9 +298,16 @@
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <span id="questionCategory" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Savol</span>
-                            <button onclick="bookmarkQuestion()" class="text-slate-400 hover:text-yellow-500 transition">
-                                <i id="bookmarkIcon" class="fa-regular fa-star text-lg"></i>
-                            </button>
+                            <div class="flex items-center space-x-3">
+                                <!-- Clear answer button -->
+                                <button onclick="clearAnswer()" id="clearAnswerBtn" class="hidden text-xs font-semibold text-rose-500 hover:text-rose-600 transition flex items-center space-x-1">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                    <span>Javobni o'chirish</span>
+                                </button>
+                                <button onclick="bookmarkQuestion()" class="text-slate-400 hover:text-yellow-500 transition">
+                                    <i id="bookmarkIcon" class="fa-regular fa-star text-lg"></i>
+                                </button>
+                            </div>
                         </div>
                         <h2 id="questionText" class="text-lg sm:text-xl font-bold leading-relaxed text-slate-900 dark:text-white mb-6">
                             Yuklanmoqda...
@@ -238,8 +319,15 @@
                         <!-- Options injected dynamically -->
                     </div>
 
+                    <!-- Hotkeys info for desktops -->
+                    <div class="hidden sm:flex items-center space-x-4 text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-700/50 pt-2">
+                        <span><b class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">1, 2, 3, 4</b> yoki <b class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">A, B, C, D</b>: Tanlash</span>
+                        <span><b class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">← / →</b>: O'tish</span>
+                        <span><b class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300">Space</b>: Yulduzcha</span>
+                    </div>
+
                     <!-- Explanation Alert (Only in Practice Mode) -->
-                    <div id="explanationBox" class="hidden mt-4 p-4 bg-emerald-50 dark:bg-emerald-950/20 border-l-4 border-emerald-500 rounded-r-xl transition-all">
+                    <div id="explanationBox" class="hidden mt-4 p-4 bg-emerald-50 dark:bg-emerald-950/20 border-l-4 border-emerald-500 rounded-r-xl transition-all animate-fade-in">
                         <div class="flex space-x-3">
                             <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
                             <div>
@@ -272,7 +360,7 @@
         </div>
 
         <!-- RESULTS SCREEN -->
-        <div id="resultsScreen" class="hidden max-w-4xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all">
+        <div id="resultsScreen" class="hidden max-w-4xl mx-auto w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700/50 p-6 sm:p-10 transition-all animate-fade-in">
             <div class="text-center mb-8">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 mb-4">
                     <i class="fa-solid fa-circle-check text-3xl"></i>
@@ -306,12 +394,32 @@
                 <!-- Message injected dynamically -->
             </div>
 
+            <!-- Telegram Invite Banner inside Results -->
+            <div class="mb-8 p-5 rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg shadow-sky-500/10 animate-fade-in">
+                <div class="flex items-center space-x-3.5 text-left">
+                    <span class="text-3xl text-white/90"><i class="fa-brands fa-telegram"></i></span>
+                    <div>
+                        <h4 class="font-bold text-sm">Natijani do'stlaringizga ulashing!</h4>
+                        <p class="text-xs text-sky-100">Boshqa barcha HEMIS yakuniy bazalari, shpargalkalar va javoblar: @yovvoyiroq guruhida.</p>
+                    </div>
+                </div>
+                <a href="https://t.me/yovvoyiroq" target="_blank" class="w-full sm:w-auto px-5 py-2.5 bg-white text-sky-600 hover:bg-sky-50 rounded-xl text-xs font-bold text-center transition shadow-md">
+                    @yovvoyiroq kanaliga o'tish
+                </a>
+            </div>
+
             <!-- Review Section -->
             <div class="border-t border-slate-100 dark:border-slate-700 pt-6">
-                <h3 class="font-bold text-lg text-slate-950 dark:text-white mb-4 flex items-center">
-                    <i class="fa-solid fa-clipboard-list mr-2 text-brand-600"></i>
-                    Xatolar ustida ishlash
-                </h3>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg text-slate-950 dark:text-white flex items-center">
+                        <i class="fa-solid fa-clipboard-list mr-2 text-brand-600"></i>
+                        Xatolar ustida ishlash
+                    </h3>
+                    <button id="retryErrorsBtn" onclick="retryFailedQuestions()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Faqat xatolar bilan qayta topshirish</span>
+                    </button>
+                </div>
                 <div id="reviewContainer" class="space-y-4 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
                     <!-- Failed questions list -->
                 </div>
@@ -320,7 +428,7 @@
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-3 mt-8 pt-6 border-t border-slate-100 dark:border-slate-700">
                 <button onclick="restartQuiz()" class="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl shadow-md transition text-center">
-                    Qaytadan boshlash
+                    Boshidan boshlash
                 </button>
                 <button onclick="backToMenu()" class="flex-1 py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-semibold rounded-xl transition text-center">
                     Asosiy menyuga qaytish
@@ -332,16 +440,16 @@
 
     <!-- Modal Help Dialog -->
     <div id="helpModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative animate-fade-in">
             <button onclick="closeHelp()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
             <h3 class="font-bold text-lg text-slate-900 dark:text-white mb-4">Platforma yo'riqnomasi</h3>
             <div class="space-y-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 <p>Ushbu dastur oliy ta'lim muassasalarining <strong>"Dinshunoslik"</strong> faniga oid HEMIS yakuniy nazorat bazasidagi savollar asosida shakllantirilgan.</p>
-                <p><strong>Blokli o'rganish:</strong> Savollar ko'plik qilganda, tayyorgarlik jarayonida testlarni qismlarga bo'lib o'rganish tavsiya etiladi. Blokingizga mos ravishda savollar teng taqsimlanadi.</p>
-                <p><strong>Ketma-ket tartib:</strong> Baza savollarini navbati bilan birma-bir o'rganish uchun o'rganish sozlamasini "Asl ketma-ketlikda" deb belgilang.</p>
-                <p>Yulduzcha <i class="fa-regular fa-star text-yellow-500"></i> tugmasi yordamida qiyin yoki esda qolmaydigan savollarni belgilab, ularga alohida e'tibor qaratishingiz mumkin.</p>
+                <p><strong>Baza bo'limi (O'rganish):</strong> Yuqoridagi "O'rganish" tabiga o'tib, barcha savollarni ularning to'g'ri javoblari bilan birgalikda yodlab olishingiz mumkin.</p>
+                <p><strong>Xatolar ustida ishlash:</strong> Test tugagandan so'ng, xatolaringiz ro'yxatini ko'ribgina qolmay, faqat o'sha xato savollardan qaytadan test topshirishingiz mumkin.</p>
+                <p>Barcha savollar bo'yicha muhokama va takliflar: <a href="https://t.me/yovvoyiroq" target="_blank" class="text-sky-500 font-bold hover:underline">@yovvoyiroq</a> [yovvoyiroq].</p>
             </div>
             <button onclick="closeHelp()" class="mt-6 w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition">
                 Tushunarli
@@ -367,8 +475,9 @@
 
     <!-- Footer -->
     <footer class="bg-white dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-700 py-4 transition-colors duration-200">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400">
-            Toshkent, O'zbekiston — 2026. Barcha huquqlar himoyalangan.
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>Toshkent, O'zbekiston — 2026. Barcha huquqlar himoyalangan.</span>
+            <span>Hamkorlik: <a href="https://t.me/yovvoyiroq" target="_blank" class="font-bold hover:text-sky-500 transition text-sky-600">@yovvoyiroq</a> [yovvoyiroq]</span>
         </div>
     </footer>
 
@@ -487,7 +596,7 @@
                 correct: 0
             },
             {
-                q: "Buddizm ta'limoti to'g'risida xabar beruvchi adabiyotlarda Budda kabi ismlar zikr etiladi?",
+                q: "Budda ta'limoti to'g'risida xabar beruvchi adabiyotlarda Budda kabi ismlar zikr etiladi?",
                 options: [
                     "Siddxartxa - shaxsiy ism, Gautama - urug' nomi, SHakyamuni - 'SHakya qabilasidan chiqqan donishmand', Budda - 'nurlangan', Tadxagata - 'shunday qilib, shunday ketgan', Djina - 'g'olib', Bxagavan - 'tantana qiluvchi'",
                     "Siddxartxa - shaxsiy ism, Gautama - urug' nomi, SHakyamuni - 'SHakya qabilasidan chiqqan donishmand', 'ilohiy elchi'",
@@ -507,7 +616,7 @@
                 correct: 0
             },
             {
-                q: "Budda necha yil davomida, qayerlarda bo'ladi va necha yoshida vafot etadi?",
+                q: "Budda necha yil davomida, qayerlarda bo'iladi va necha yoshida vafot etadi?",
                 options: [
                     "Budda 40 yil mobaynida Hindistonning turli joylarida bo'ladi va 80 yoshida Kushtnagara degan joyda dunyodan o'tadi.",
                     "Budda 30 yil mobaynida Hindistonning turli joylarida bo'ladi, odamlarga o'z g'oyalarini yetkazadi va 80 yoshida dunyodan o'tadi.",
@@ -887,36 +996,6 @@
                 correct: 0
             },
             {
-                q: "Hadisshunoslikdagi 'Sahih Muslim' asari muallifi kim?",
-                options: [
-                    "Imom Abdul-Husayn Muslim ibn Hajjoj.",
-                    "Imom Abu Dovud (Siystoniy).",
-                    "Imom Abu Abdurahmon an-Nasoiy.",
-                    "Imom Abu Iso at-Termiziy."
-                ],
-                correct: 0
-            },
-            {
-                q: "Xadisshunoslikdagi 'Sunan ad-Dorimiy' asari muallifi kim?",
-                options: [
-                    "Abdulloh ibn Abdurahmon ad-Dorimiy.",
-                    "Imom Abu Dovud.",
-                    "Imom Abu Abdurahmon an-Nasoiy.",
-                    "Imom Abu Iso at-Termiziy."
-                ],
-                correct: 0
-            },
-            {
-                q: "Qachon va kimning tashabbusi bilan 'Imom al-Buxoriy' xalqaro jamgarmasi tashkil etilgan?",
-                options: [
-                    "1998-yil Islom Karimov tashabbusi bilan.",
-                    "2018-yil Shavkat Mirziyoyev tashabbusi bilan.",
-                    "1986-yil Sharof Rashidov tashabbusi bilan.",
-                    "1990-yil YUNESKO tashabbusi bilan."
-                ],
-                correct: 0
-            },
-            {
                 q: "Hadislarni o'rganish fani qanday nomlanadi?",
                 options: [
                     "ulum al-hadis (hadis ilmlari)",
@@ -947,7 +1026,7 @@
                 correct: 0
             },
             {
-                q: "Dinshunoslik mavzusida yozilgan 'al-Aro' vad-diyonot' (E'tiqodlar va dinlar) kitobi muallifi kim?",
+                q: "Dinshunoslik mavsuzida yozilgan 'al-Aro' vad-diyonot' (E'tiqodlar va dinlar) kitobi muallifi kim?",
                 options: [
                     "Hasan ibn Muso an-Navbaxtiy.",
                     "Abul Maoliy Muhammad ibn Ubaydulloh.",
@@ -1197,7 +1276,7 @@
                 correct: 0
             },
             {
-                q: "Payg‘ambardan keyin xalifalik kimga o’ tishi kerak?- degan masalada arablar necha toifaga bo’ lingan edi va ular qaysilar?.",
+                q: "Payg‘ambardan keyin xalifalik kimga o’ tishi kerak?- degan masalada arablar necha toifaga bo’ lingan edi va alkali yozilsa, qaysilar?.",
                 options: [
                     "Birinchi – xalifa Ali tarafdorlari bulgan,Ikkinchi – xalifa Alining sobiq tarafdorlari,uchinchi – «ahli sunna val jamoa» guruhi.",
                     "To’ rt toifaga bo’ lingan edi, ular firqachilik va adashish, xorijiylar va shialar guruhlari.",
@@ -1379,7 +1458,7 @@
             {
                 q: "Tasavvuf paydo bo‘ lganidan keyin, dastlab qaysi davlatlarda, keyinchalik qaysi mamlakatlarda keng tarqalgan?.",
                 options: [
-                    "dastlab arab mamlakatlarida, keyinchalik Yaqin va O‘ rta Sharq, Markaziy Osiyo, Shimoliy Hindiston, Pokiston, shimoli-g‘ arbiy Xitoy, Indoneziya kabi mamlakatlarga keng tarqalgan.",
+                    "dastlab arab mamlakatlarida, keyinchalik Yaqin va O‘ rta Sharq, Markaziy Osiyo, Shimoliy Hindiston, Pokiston, shimoli-g‘ arbiy Xitoy, Indoneziya kabi mamlakatlariga keng tarqalgan.",
                     "dastlab fors mamlakatlarida, keyinchalik Evropa va O‘ rta Osiyo, SHimoliy Hindiston, Pokiston, shimoli-g‘ arbiy Xitoy, Tailand kabi mamlakatlarga keng tarqalgan.",
                     "dastlab Eron mamlakatlarida, keyinchalik uzoq SHarq, Markaziy Osiyo, Janubiy Hindiston, Pokiston, shimoli-g‘ arbiy Eveopa, Indoneziya kabi mamlakatlarga keng tarqalgan.",
                     "dastlab Evropa mamlakatlarida, keyinchalik O‘ rta SHarq, Markaziy Osiyo, Hindiston, Pokiston, Xitoy, Indoneziya kabi mamlakatlarga keng tarqalgan."
@@ -1527,7 +1606,7 @@
                 correct: 0
             },
             {
-                q: "Xristianlik dinining asosiy mazhablari qaysilar?.",
+                q: "Xristianlikdinining asosiy mazhablari qaysilar?.",
                 options: [
                     "«Katolik, provaslavlik, protestantlik",
                     "« Katolik, provaslavlik, hinduizm",
@@ -1600,9 +1679,9 @@
                 q: "Bahoiylik diniy yo‘ nalish qachon va qayrda vujudga kelgan?.",
                 options: [
                     "Bahoiylik – XIX asrda Eronda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
-                    "Bahoiylik – XX asrda Misrda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
-                    "Bahoiylik – XIX asrda Arabistonda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish.",
-                    "Bahoiylik – XIV asrda Buxoroda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo‘ nalish."
+                    "Bahoiylik – XX asrda Misrda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo' nalish.",
+                    "Bahoiylik – XIX asrda Arabistonda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo' nalish.",
+                    "Bahoiylik – XIV asrda Buxoroda bobiylik yo‘ nalishi zamirida vujudga kelgan diniy yo' nalish."
                 ],
                 correct: 0
             },
@@ -1727,7 +1806,7 @@
                 correct: 0
             },
             {
-                q: "Diniy ekstremizm qanday ma’ noni anglatadi?.",
+                q: "Diniy extremism qanday ma’ noni anglatadi?.",
                 options: [
                     "jamiyat uchun an’ anaviy bo‘ lgan diniy qadriyatlar va aqidalarni rad etish, ularga zid g‘ oyalarni aldov va zo‘ rlik bilan targ‘ ib qilishga asoslangan nazariya va amaliyotni anglatadi.",
                     "jamiyatda qabul qilingan qonun-qoidalarga zid radikal qarashlar va harakatlarni anglatadi.",
@@ -1971,7 +2050,7 @@
                 options: [
                     "Vijdon va e’ tiqod erkinligi;2.Davlat tomonidan diniy tashkilotlar va ularni moliyaviy jihatdan qo‘ llab-quvvatlanishining taqiqlanishi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
                     "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan xech qanday dinga e’ tiqod qilmaslikning taqiqlanishi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
-                    "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan turli diniy tashkilotlarga a’ zo bo’ lishning;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
+                    "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan turli diniy tashkilotga a’ zo bo’ lishning;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish.",
                     "Vijdon va e’ tiqod erkinligi;2. Davlat tomonidan diniy tashkilotlar moliyaviy jihatdan qo‘ llab-quvvatlanishi rag’ batlantiriladi;3.Barcha dinlarga, hech bir istisnosiz teng munosabatda bo‘ lish."
                 ],
                 correct: 0
@@ -1979,15 +2058,15 @@
             {
                 q: "«Vijdon» so’ zi qanday ma’ noni anglatadi?.",
                 options: [
-                    "«Vijdon» arab tilidan olingan bo’ lib- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
-                    "«Vijdon» fors tilidan olingan bo’ lib- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
-                    "«Vijdon» lotin tilidan olingan bo’ lib- sabr, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
-                    "«Vijdon» yunon tilidan olingan bo’ lib- his-hayajon, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi."
+                    "«Vijdon» arab tilidan olingan bo’ li- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» fors tilidan olingan bo’ li- ehtiros, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» lotin tilidan olingan bo’ li- sabr, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi.",
+                    "«Vijdon» yunon tilidan olingan bo’ li- his-hayajon, his-tuyg‘ u, insof, diyonat-degan ma’ nolarni anglatadi."
                 ],
                 correct: 0
             },
             {
-                q: "Konstitutsiyamizdagi norma asosida vijdon erkinligi uch jihatni anglatadigan huquqiy kategoriya sifatida namoyon bo‘ ladi ular quyidagilar...",
+                q: "Konstitutsiyamizdagi norma asosida vijdon erkinligi uch jihatni anglatadigan huquqiy kategoriya sifatida namoyon bo‘ ladi ils yozilsa, ular quyidagilar...",
                 options: [
                     "Muayyan shaxs Xudoga ishonishi, xohlagan diniga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonmasligi, ularga nisbatan betaraf bo‘ lishi mumkin. - Dahriy, ya’ ni hech bir dinga e’ tiqod qilmaygina qolmasdan, balki ularni inkor etishi mumkin.",
                     "Aloxida shaxs Xudoga ishonishi, faqat davlat tomonidan tasdiqlangan dinga e’ tiqod qilishi mumkin; - Xudoga va dinga ishonishi, ularga nisbatan befarq bo‘ lmasligi mumkin. - Dahriy, ya’ ni hech bir dinga e’ tiqod qilmaygina qolmasdan, balki ularni inkor etishi mumkin.",
@@ -2119,7 +2198,7 @@
             {
                 q: "Buddizmda “ Nirvana” tushunchasi qanday tushuniladi?",
                 options: [
-                    "Nirvana – bu barcha dardlar va iztiroblardan xalos bo‘ lish, dunyoviy orzu havaslardan voz kechish va ichki tinchlikka erishish holatidir.",
+                    "Nirvana – bu balla dardlar va iztiroblardan xalos bo‘ lish, dunyoviy orzu havaslardan voz kechish va ichki tinchlikka erishish holatidir.",
                     "Nirvana – bu Buddizmda o‘ limdan keyingi hayotning davom etishi tushunchasidir.",
                     "Nirvana – bu faqat ruhoniylarning erishadigan oliy holatidir.",
                     "Nirvana – bu Buddizmda jismoniy kuchni oshirishga qaratilgan"
@@ -2139,7 +2218,7 @@
             {
                 q: "Xristianlikda “ Qiyomat kuni” tushunchasi qanday qaraladi?",
                 options: [
-                    "Xristianlikda Qiyomat kuni – bu odamlarning barcha amallari va e’ tiqodlari uchun javob beradigan oxirgi kun hisoblanadi, bu kuni Isoga imon keltirganlar jannatga, imonsizlar esa jahannamga tushadi.",
+                    "Xristianlikda Qiyomat kuni – bu odamlarning balla amallari va e’ tiqodlari uchun javob beradigan oxirgi kun hisoblanadi, bu kuni Isoga imon keltirganlar jannatga, imonsizlar esa jahannamga tushadi.",
                     "Qiyomat kuni Xristianlikda faqat ibodatlarning yakuniy hisob-kitobidir.",
                     "Xristianlikda Qiyomat kuni faqat Yangi Ahdning barcha bo‘ limlarining yig‘ ilishi sifatida tushuniladi.",
                     "Xristianlikda Qiyomat kuni faqat bir necha avlodlar keyin sodir bo‘ ladigan tarixiy voqea sifatida qaraladi."
@@ -2229,7 +2308,7 @@
             {
                 q: "Dinshunoslikda “ dinning sotsial funktsiyalari” ni tushuntiruvchi qaysi yondashuvlar eng ko’ p o’ rganilgan?",
                 options: [
-                    "Din ijtimoiy tizimning muhim qismini tashkil etadi va jamiyatning o’ zgarishlariga ta’ sir qiladi",
+                    "Din ijtimoiy tizimning muhim qismini tashkil etadi va jamiyatning o’ zgarishlariga ta’ siiri bor",
                     "Din faqat insonning ruhiy ehtiyojlarini qondirishga xizmat qiladi, shuning uchun jamiyatda alohida rol o’ ynamaydi",
                     "Din faqat odamlarning hayotdagi maqsadlarini aniqlash uchun zarur",
                     "Din, faqat shaxsiy tushunchalar to’ plami sifatida qaraladi va jamiyatga ta’ siiri yo’ q"
@@ -2250,7 +2329,7 @@
                 q: "Xristianlik va Islom dinlaridagi “ taklif” (wahy) tushunchasining o’ xshashliklari va farqlari qanday?",
                 options: [
                     "Ikkala din ham taklifni Tanri tomonidan insoniyatga yuborilgan ilohiy yo’ l-yo’ riq deb biladi, ammo Xristianlikda bu tushuncha Iso Masihning ta’ limotiga bog’ liq, Islomda esa Muhammadga bergan vahiylar orqali ifodalanadi",
-                    "Xristianlikda taklif faqat Iso Masihga xos bo’ lib, Islomda esa taklif umuman mavjud emas",
+                    "Xristianlikda taklif faqat Iso Masihga xos bo’ list, Islomda esa taklif umuman mavjud emas",
                     "Taklif faqat Islomda mavjud va unda faqat Qur’ on orqali voqea bo’ ladi",
                     "Ikkala din ham taklifni faqat insonning ijtimoiy ehtiyojlarini qondirish uchun yaratgan"
                 ],
@@ -2259,7 +2338,7 @@
             {
                 q: "Hindizmda “ Atman” va “ Brahman” tushunchalari qanday munosabatda?",
                 options: [
-                    "“ Atman” insonning ruhiy mohiyati bo’ lib, “ Brahman” esa butun universumning ilohiy ruhidir; ular o’ rtasida yakkalik bor",
+                    "“ Atman” insonning ruhiy mohiyati bo’ li, “ Brahman” esa butun universumning ilohiy ruhidir; ular o’ rtasida yakkalik bor",
                     "“ Atman” faqat jismoniy dunyo bilan bog’ liq, “ Brahman” esa faqat diniy tushunchadir",
                     "“ Atman” va “ Brahman” o’ rtasida hech qanday bog’ liqlik yo’ q, chunki biri insonga, ikkinchisi esa tabiatga tegishli",
                     "“ Atman” bu tananing o’ ziga xos bo’ lgan ichki qismi, “ Brahman” esa boshqa barcha ruhlarni o’ z ichiga olgan barcha mavjudotdir"
@@ -2329,7 +2408,7 @@
             {
                 q: "O’ zbekistonda 2019 yilda qabul qilingan “ Diniy bag’ rikenglikni ta’ minlash to’ g’ risida” gi qonun qanday o’ zgarishlarga olib keldi?",
                 options: [
-                    "Qonun barcha diniy tashkilotlar uchun teng huquqlarni ta’ minlab, diniy bag’ rikenglikni mustahkamlashga xizmat qildi va turli dinlar o’ rtasida hurmatni oshirdi",
+                    "Qonun barcha diniy tashkilotlar uchun teng huquqlarni ta’ minlab, diniy bag’ rikenglikni mustahkamlashga xizmat qildi va turli dinlar o’ rtaside hurmatni oshirdi",
                     "Qonun faqat musulmon dini tashkilotlari faoliyatini yanada kuchaytirishga qaratildi, boshqa konfessiyalar uchun cheklovlar kiritildi",
                     "Qonunda faqat xristian va yahudiy diniy tashkilotlariga alohida imtiyozlar berildi",
                     "Qonun faqat davlat organlari tomonidan diniy tashkilotlar ustidan nazoratni kuchaytirishga qaratilgan"
@@ -2367,6 +2446,8 @@
         let examTimer = null;
         let timeRemaining = 0; // in seconds
         let isQuizSubmitted = false;
+        let activeNavFilter = 'all'; // 'all', 'unanswered', 'starred'
+        let lastFailedQuestionPool = []; // For "Retry Failed Questions" feature
 
         // Shuffle helper
         function shuffleArray(array) {
@@ -2379,12 +2460,13 @@
 
         // Initialize App
         window.onload = function() {
-            // Safe selector logic
             const totalCountEl = document.getElementById('totalQuestionsCount');
             if (totalCountEl) {
                 totalCountEl.textContent = rawDatabase.length + " ta";
             }
             initTheme();
+            setupKeyboardControls();
+            buildStudyLibrary();
         };
 
         // Theme management
@@ -2418,6 +2500,97 @@
 
         function closeHelp() {
             document.getElementById('helpModal').classList.add('hidden');
+        }
+
+        // Tab Switcher (Quiz / Study library)
+        function switchTab(tab) {
+            const tabQuizBtn = document.getElementById('tabQuizBtn');
+            const tabStudyBtn = document.getElementById('tabStudyBtn');
+            const startScreen = document.getElementById('startScreen');
+            const studyScreen = document.getElementById('studyScreen');
+            const quizScreen = document.getElementById('quizScreen');
+            const resultsScreen = document.getElementById('resultsScreen');
+
+            // Reset tab button states
+            tabQuizBtn.className = "flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/50";
+            tabStudyBtn.className = "flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-700/50";
+
+            if (tab === 'quiz') {
+                tabQuizBtn.className = "flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow";
+                
+                studyScreen.classList.add('hidden');
+                // If the user has already started the quiz, go back to the active quiz, otherwise start screen
+                if (quizQuestions.length > 0 && !isQuizSubmitted) {
+                    quizScreen.classList.remove('hidden');
+                } else if (isQuizSubmitted) {
+                    resultsScreen.classList.remove('hidden');
+                } else {
+                    startScreen.classList.remove('hidden');
+                }
+            } else {
+                tabStudyBtn.className = "flex-1 py-2.5 rounded-lg font-bold text-sm text-center transition flex items-center justify-center space-x-2 bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow";
+                
+                startScreen.classList.add('hidden');
+                quizScreen.classList.add('hidden');
+                resultsScreen.classList.add('hidden');
+                studyScreen.classList.remove('hidden');
+            }
+        }
+
+        // Build Study library list
+        function buildStudyLibrary() {
+            const container = document.getElementById('studyListContainer');
+            container.innerHTML = '';
+
+            rawDatabase.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.id = `study-card-${index}`;
+                card.className = "study-card bg-slate-50 dark:bg-slate-900/40 p-5 rounded-xl border border-slate-200/60 dark:border-slate-800 space-y-3 transition-all duration-200 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700 text-left";
+                
+                // Show question & option list with the correct option highlighted in green
+                let optionsHTML = '';
+                item.options.forEach((optText, optIdx) => {
+                    const isCorrect = optIdx === item.correct;
+                    const letter = String.fromCharCode(65 + optIdx);
+                    
+                    optionsHTML += `
+                        <div class="flex items-start space-x-2.5 p-2 rounded-lg text-xs ${isCorrect ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-400 font-semibold' : 'text-slate-600 dark:text-slate-400 opacity-70'}">
+                            <span class="w-5 h-5 rounded flex-shrink-0 flex items-center justify-center font-bold text-[10px] ${isCorrect ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-800'}">${letter}</span>
+                            <span class="leading-relaxed">${optText}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200/50 dark:border-slate-800/80 pb-2">
+                        <span>Savol №${index + 1}</span>
+                        <span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Tasdiqlangan</span>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white text-sm leading-relaxed">${item.q}</h3>
+                    <div class="space-y-1.5 pt-1">
+                        ${optionsHTML}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Search inside Study list
+        function filterStudyList() {
+            const query = document.getElementById('studySearch').value.toLowerCase().trim();
+            rawDatabase.forEach((item, index) => {
+                const card = document.getElementById(`study-card-${index}`);
+                if (!card) return;
+
+                const matchQ = item.q.toLowerCase().includes(query);
+                const matchOpt = item.options.some(opt => opt.toLowerCase().includes(query));
+
+                if (matchQ || matchOpt || query === '') {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
         }
 
         // Mode selections
@@ -2467,25 +2640,31 @@
                 selectedPool = JSON.parse(JSON.stringify(rawDatabase));
             }
 
+            launchQuizWithPool(selectedPool, orderVal === 'shuffle');
+        }
+
+        // Common launcher for quiz pools
+        function launchQuizWithPool(pool, shouldShuffle = true) {
             // Shuffle option arrays while keeping track of true correct answers
-            selectedPool.forEach((item) => {
+            pool.forEach((item) => {
                 const correctText = item.options[item.correct];
                 shuffleArray(item.options);
                 item.correct = item.options.indexOf(correctText);
             });
 
             // Shuffle questions if requested
-            if (orderVal === 'shuffle') {
-                shuffleArray(selectedPool);
+            if (shouldShuffle) {
+                shuffleArray(pool);
             }
 
-            quizQuestions = selectedPool;
+            quizQuestions = pool;
 
             // Reset States
             currentIdx = 0;
             userAnswers = {};
             bookmarks = {};
             isQuizSubmitted = false;
+            activeNavFilter = 'all';
             document.getElementById('navSearch').value = ''; // clear search
 
             // Setup UI Mode
@@ -2496,6 +2675,7 @@
                 modeLabel.textContent = "Mashg'ulot";
                 modeLabel.className = "text-xs font-semibold px-2.5 py-1 rounded bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300";
                 timerContainer.classList.add('hidden');
+                clearInterval(examTimer);
             } else {
                 modeLabel.textContent = "Imtihon";
                 modeLabel.className = "text-xs font-semibold px-2.5 py-1 rounded bg-rose-100 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300";
@@ -2511,6 +2691,7 @@
             document.getElementById('resultsScreen').classList.add('hidden');
             document.getElementById('quizScreen').classList.remove('hidden');
 
+            setNavFilter('all');
             buildNavigation();
             showQuestion(0);
         }
@@ -2532,17 +2713,38 @@
             });
         }
 
-        // Search/Filter Navigation Grid Buttons
+        // Sidebar filters
+        function setNavFilter(filter) {
+            activeNavFilter = filter;
+            ['all', 'unanswered', 'starred'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (!btn) return;
+                if (f === filter) {
+                    btn.className = "flex-1 py-1.5 text-[10px] font-bold rounded-md bg-brand-600 text-white transition shadow";
+                } else {
+                    btn.className = "flex-1 py-1.5 text-[10px] font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+                }
+            });
+            filterNavGrid();
+        }
+
+        // Search & Filter combined inside Navigation Grid
         function filterNavGrid() {
             const query = document.getElementById('navSearch').value.toLowerCase().trim();
             quizQuestions.forEach((q, idx) => {
                 const btn = document.getElementById(`nav-btn-${idx}`);
                 if (!btn) return;
 
-                const matchQuestionText = q.q.toLowerCase().includes(query);
-                const matchOptions = q.options.some(opt => opt.toLowerCase().includes(query));
+                const matchQuery = q.q.toLowerCase().includes(query) || q.options.some(opt => opt.toLowerCase().includes(query));
+                
+                let matchFilter = true;
+                if (activeNavFilter === 'unanswered') {
+                    matchFilter = userAnswers[idx] === undefined;
+                } else if (activeNavFilter === 'starred') {
+                    matchFilter = !!bookmarks[idx];
+                }
 
-                if (matchQuestionText || matchOptions || query === '') {
+                if (matchQuery && matchFilter) {
                     btn.classList.remove('hidden');
                 } else {
                     btn.classList.add('hidden');
@@ -2552,7 +2754,7 @@
 
         function getNavBtnStyle(idx) {
             if (idx === currentIdx) {
-                return "bg-blue-500 text-white border-blue-600";
+                return "bg-blue-500 text-white border-blue-600 ring-2 ring-blue-300 dark:ring-blue-900";
             }
             if (userAnswers[idx] !== undefined) {
                 return "bg-brand-500 text-white border-brand-600";
@@ -2565,7 +2767,7 @@
             quizQuestions.forEach((_, idx) => {
                 const btn = document.getElementById(`nav-btn-${idx}`);
                 if (btn) {
-                    btn.className = btn.className.replace(/bg-\S+/, "").replace(/text-\S+/, "").replace(/border-\S+/, "");
+                    btn.className = btn.className.replace(/bg-\S+/, "").replace(/text-\S+/, "").replace(/border-\S+/, "").replace(/ring-\S+/, "");
                     btn.className += " " + getNavBtnStyle(idx);
                     
                     // Add star overlay if bookmarked
@@ -2633,6 +2835,14 @@
                 showPracticeExplanation(index);
             }
 
+            // Toggle "Clear Answer" button visibility
+            const clearBtn = document.getElementById('clearAnswerBtn');
+            if (userAnswers[index] !== undefined && !isQuizSubmitted) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
             // Nav Buttons disabled/active check
             document.getElementById('prevBtn').disabled = index === 0;
             if (index === 0) {
@@ -2660,7 +2870,7 @@
             const selected = userAnswers[qIdx];
             const q = quizQuestions[qIdx];
 
-            let style = "w-full p-4 border rounded-xl flex items-center justify-between transition text-left ";
+            let style = "w-full p-4 border rounded-xl flex items-center justify-between transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-left ";
 
             if (selected === undefined) {
                 return style + "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700/40 hover:border-slate-300 dark:hover:border-slate-600";
@@ -2725,6 +2935,13 @@
             showQuestion(currentIdx);
         }
 
+        // Clear answer action
+        function clearAnswer() {
+            if (isQuizSubmitted) return;
+            delete userAnswers[currentIdx];
+            showQuestion(currentIdx);
+        }
+
         // Bookmarking system
         function bookmarkQuestion() {
             bookmarks[currentIdx] = !bookmarks[currentIdx];
@@ -2745,6 +2962,48 @@
             }
         }
 
+        // Keyboard navigation setup
+        function setupKeyboardControls() {
+            document.addEventListener('keydown', (e) => {
+                // Ignore key inputs if the user is typing in search
+                if (document.activeElement && (document.activeElement.id === 'navSearch' || document.activeElement.id === 'studySearch')) {
+                    return;
+                }
+
+                // Arrow keys
+                if (e.key === 'ArrowLeft') {
+                    prevQuestion();
+                } else if (e.key === 'ArrowRight') {
+                    nextQuestion();
+                }
+
+                // Option Choice (1-4 or A-D)
+                const key = e.key.toLowerCase();
+                if (['1', '2', '3', '4'].includes(key)) {
+                    const optIdx = parseInt(key) - 1;
+                    triggerOptionSelection(optIdx);
+                } else if (['a', 'b', 'c', 'd'].includes(key)) {
+                    const optIdx = key.charCodeAt(0) - 97;
+                    triggerOptionSelection(optIdx);
+                }
+
+                // Spacebar for bookmarked
+                if (e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault(); // prevent page scroll
+                    bookmarkQuestion();
+                }
+            });
+        }
+
+        function triggerOptionSelection(optIdx) {
+            const q = quizQuestions[currentIdx];
+            if (!q || isQuizSubmitted) return;
+            if (selectedMode === 'practice' && userAnswers[currentIdx] !== undefined) return;
+            if (optIdx >= 0 && optIdx < q.options.length) {
+                selectOption(optIdx);
+            }
+        }
+
         // Timer engine (Only for Exam mode)
         function startTimer() {
             clearInterval(examTimer);
@@ -2756,7 +3015,7 @@
                 
                 if (timeRemaining <= 0) {
                     clearInterval(examTimer);
-                    submitQuiz(true); // Auto submit on timeout
+                    submitQuiz(); // Auto submit on timeout
                 }
             }, 1000);
         }
@@ -2772,7 +3031,7 @@
             if (timeRemaining < 60) {
                 if (timerContainer) timerContainer.className = "flex items-center space-x-1.5 text-rose-500 dark:text-rose-400 font-extrabold text-sm animate-bounce";
             } else {
-                if (timerContainer) timerContainer.className = "flex items-center space-x-1.5 text-slate-600 dark:text-slate-300 font-bold text-sm";
+                if (timerContainer) timerContainer.className = "flex items-center space-x-1.5 text-rose-600 dark:text-rose-400 font-bold text-sm";
             }
         }
 
@@ -2797,7 +3056,7 @@
         }
 
         // Submit Quiz Core
-        function submitQuiz(isTimeout = false) {
+        function submitQuiz() {
             isQuizSubmitted = true;
             clearInterval(examTimer);
             closeFinishPrompt();
@@ -2825,30 +3084,33 @@
             // Feedback Message
             const feedbackBox = document.getElementById('feedbackBox');
             if (percent >= 86) {
-                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-emerald-50 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-emerald-50 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 animate-fade-in";
                 feedbackBox.innerHTML = `<strong>A'lo darajada! 🎉</strong> Siz ushbu fanni mukammal o'zlashtiribsiz. Yakuniy nazoratga to'liq tayyorsiz.`;
             } else if (percent >= 71) {
-                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800";
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-blue-50 dark:bg-blue-950/20 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 animate-fade-in";
                 feedbackBox.innerHTML = `<strong>Yaxshi natija! 👍</strong> Ba'zi bir mavzularda kichik kamchiliklar bor, lekin umumiy o'zlashtirish ko'rsatkichi juda yaxshi.`;
             } else if (percent >= 56) {
-                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-yellow-50 dark:bg-yellow-950/10 text-yellow-800 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900/30";
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-yellow-50 dark:bg-yellow-950/10 text-yellow-800 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-900/30 animate-fade-in";
                 feedbackBox.innerHTML = `<strong>Qoniqarli natija! ⚠️</strong> Yakuniy imtihonda o'tish ballini to'pladingiz. Qayta o'tishni tavsiya qilamiz.`;
             } else {
-                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30";
+                feedbackBox.className = "p-4 rounded-xl mb-8 text-center text-sm bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 animate-fade-in";
                 feedbackBox.innerHTML = `<strong>Afsuski, yetarli emas! ❌</strong> O'zlashtirish balli past. Iltimos, xatolaringizni tahlil qilib, darslikni qayta o'qib chiqing.`;
             }
 
-            // Generate Review List for failed questions
+            // Generate Review List for failed questions & prepare dynamic retry pool
             const reviewContainer = document.getElementById('reviewContainer');
             reviewContainer.innerHTML = '';
+            lastFailedQuestionPool = []; // Reset retry pool
 
             let failedCount = 0;
             quizQuestions.forEach((q, idx) => {
                 const userChoice = userAnswers[idx];
                 if (userChoice !== q.correct) {
                     failedCount++;
+                    lastFailedQuestionPool.push(q); // Add to dynamic wrong answers pool
+
                     const card = document.createElement('div');
-                    card.className = "bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2 text-left";
+                    card.className = "bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-100 dark:border-slate-800 space-y-2 text-left animate-fade-in";
                     
                     const userSelectedText = userChoice !== undefined ? q.options[userChoice] : "Belgilanmagan";
                     const correctText = q.options[q.correct];
@@ -2860,11 +3122,11 @@
                         </div>
                         <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-relaxed">${q.q}</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 text-xs">
-                            <div class="p-2.5 bg-rose-50 dark:bg-rose-950/10 border-l-3 border-rose-500 text-rose-800 dark:text-rose-400 rounded-r-lg">
+                            <div class="p-2.5 bg-rose-50 dark:bg-rose-950/10 border-l-4 border-rose-500 text-rose-800 dark:text-rose-400 rounded-r-lg">
                                 <span class="font-bold block text-[10px] uppercase text-rose-600">Sizning tanlovingiz:</span>
                                 ${userSelectedText}
                             </div>
-                            <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/10 border-l-3 border-emerald-500 text-emerald-800 dark:text-emerald-400 rounded-r-lg">
+                            <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/10 border-l-4 border-emerald-500 text-emerald-800 dark:text-emerald-400 rounded-r-lg">
                                 <span class="font-bold block text-[10px] uppercase text-emerald-600">To'g'ri javob:</span>
                                 ${correctText}
                             </div>
@@ -2874,15 +3136,33 @@
                 }
             });
 
-            if (failedCount === 0) {
+            const retryBtn = document.getElementById('retryErrorsBtn');
+            if (failedCount > 0) {
+                retryBtn.classList.remove('hidden');
+            } else {
+                retryBtn.classList.add('hidden');
                 reviewContainer.innerHTML = `<p class="text-center py-6 text-sm text-slate-500 dark:text-slate-400">Ajoyib! Siz hech qanday xatoga yo'l qo'ymadinigiz. Hamma javob to'g'ri!</p>`;
             }
         }
 
+        // Retry failed questions feature
+        function retryFailedQuestions() {
+            if (lastFailedQuestionPool.length === 0) return;
+            
+            // Create a deep clone of wrong answers to restart quiz
+            const retryPool = JSON.parse(JSON.stringify(lastFailedQuestionPool));
+            document.getElementById('resultsScreen').classList.add('hidden');
+            
+            // Launch dynamic test (Sequential order by default to make learning easier)
+            launchQuizWithPool(retryPool, false);
+        }
+
         // Menu control
         function backToMenu() {
+            clearInterval(examTimer); // Clean up timer leak
             document.getElementById('resultsScreen').classList.add('hidden');
             document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('studyScreen').classList.add('hidden');
             document.getElementById('startScreen').classList.remove('hidden');
         }
 
